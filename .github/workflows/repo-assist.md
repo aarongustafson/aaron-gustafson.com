@@ -1,6 +1,7 @@
 ---
 engine:
   id: copilot
+  version: "1.0.103" # Keep compatible with the compiler-pinned Copilot SDK.
   copilot-sdk: true
 description: |
   A friendly repository assistant that runs regularly (twice a day by default) to assist maintainers.
