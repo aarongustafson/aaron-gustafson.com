@@ -1,0 +1,38 @@
+name: Dependency Audit
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Show installed dependency inventory
+        run: npm ls --all
+
+      - name: Audit locked dependencies
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          cat "$RUNNER_TEMP/npm-audit.json"
+          node -e 'const report = require(process.env.RUNNER_TEMP + "/npm-audit.json"); if (report.error || !report.metadata?.vulnerabilities) process.exit(1); if (report.metadata.vulnerabilities.total) console.log("::warning::npm audit reported vulnerabilities; see the audit output above.");'

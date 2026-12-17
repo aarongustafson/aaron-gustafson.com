@@ -31,8 +31,12 @@ Node.js versions.
 Install the project dependencies:
 
 ```sh
-npm install
+npm ci
 ```
+
+The dependency audit workflow lists the installed tree and runs `npm audit` on
+the current lockfile for pull requests, pushes to main, and weekly. Vulnerability
+findings appear as warnings; audit errors fail the workflow.
 
 Then start the local authoring server:
 
