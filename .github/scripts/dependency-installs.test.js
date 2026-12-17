@@ -28,6 +28,7 @@ test("Netlify builds install from the lockfile and declare the webmentions plugi
 		/command = "npm ci && npm run clean && npm run build"/,
 	);
 	assert.match(read("netlify.toml"), /package = "netlify-plugin-webmentions"/);
+	assert.match(read("netlify.toml"), /NPM_FLAGS = "--no-save --ignore-scripts"/);
 	assert.equal(
 		manifest.dependencies["netlify-plugin-webmentions"],
 		lock.packages["node_modules/netlify-plugin-webmentions"].version,

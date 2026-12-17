@@ -28,6 +28,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Check dependency configuration
+        run: node --test .github/scripts/dependency-installs.test.js
+
       - name: Show installed dependency inventory
         run: npm ls --all
 
