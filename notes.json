@@ -5,7 +5,16 @@
     "investigation_after": null
   },
   "issues": [],
-  "fixes": [],
+  "fixes": [
+    {
+      "issue": 266,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-266-security-policy",
+      "status": "open",
+      "updated_at": "2026-12-17",
+      "note": "Draft PR adds SECURITY.md; security.txt link left as follow-up"
+    }
+  ],
   "checks": [
     {
       "area": "tests",
