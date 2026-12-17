@@ -59,8 +59,7 @@
 	},
 	"homepage": "https://aaron-gustafson.com",
 	"dependencyComments": {
-		"gulp-imagemin": "gulp-imagemin 3.x requires ESM and will require major work to overhaul",
-		"eleventy-plugin-images-responsiver": "The current chain remains affected: eleventy-plugin-images-responsiver@3.0.0 > images-responsiver@1.13.0 > linkedom@0.11.2. The build processes checked-in site content, not request-supplied data; do not pass untrusted HTML to this transform. Review upstream fixes by 2027-01-17."
+		"gulp-imagemin": "gulp-imagemin 3.x requires ESM and will require major work to overhaul"
 	},
 	"dependencies": {
 		"@11ty/eleventy": "^3.1.2",
@@ -132,7 +131,6 @@
 		"minimatch@^10.1.1": "11.0.15",
 		"minimatch@^10.2.2": "11.0.15",
 		"semver": "7.8.6",
-		"semver@^6.0.0": "6.3.2",
 		"semver-regex": "^4.0.5",
 		"trim-newlines": "^4.0.2",
 		"zod": "4.6.7"
