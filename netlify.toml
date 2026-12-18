@@ -24,12 +24,13 @@ baseUrl = "https://www.aaron-gustafson.com"
 feedPath = "/feeds/all.xml"
 limit = 5
 
-[[plugins]]
+[[context.production.plugins]]
 package = "netlify-plugin-github-dispatch"
-[plugins.inputs]
+[context.production.plugins.inputs]
 owner = "aarongustafson"
 repo = "aaron-gustafson.com"
 workflow = "syndicate-content.yml"
+branch = "main"
 
 # Deploy notifications for syndication
 [build.environment]
@@ -124,10 +125,6 @@ Access-Control-Allow-Origin = "*"
 Access-Control-Allow-Methods = "GET,HEAD,OPTIONS,POST"
 Access-Control-Allow-Headers = "Accept,X-Requested-With,Content-Type,Cache-Control,mode"
 Cache-Control = "no-cache"
-
-# Temporarily disabled due to timeout issues
-# [functions."deploy-succeeded"]
-#	included_files = ["_cache/*.*"]
 
 [functions]
 deno_import_map = "./.netlify/edge-functions/import_map.json"
