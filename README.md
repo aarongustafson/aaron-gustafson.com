@@ -390,6 +390,17 @@ Link publishing does not run Sequoia.
 
 ## Building and maintenance
 
+### Outstanding dependency advisory
+
+`sequoia-cli` depends on AT Protocol packages that require Zod 3, which is
+affected by [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+Forcing Zod 4 breaks OAuth error handling. The affected code can process
+external identity and authentication metadata; its reachability for the
+advisory has not been established. Until compatible upstream fixes are
+available, use Sequoia only with trusted account and identity providers and
+avoid running it on untrusted input. Recheck upstream compatibility and the
+advisory by 2027-01-17.
+
 ### Image optimization
 
 The image task caches optimized bytes in `_cache/optimized-images/` with a
