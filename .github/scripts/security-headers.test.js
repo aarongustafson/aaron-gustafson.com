@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import { Parser } from "htmlparser2";
+
+const require = createRequire(import.meta.url);
+const {
+	headers: functionHeaders,
+} = require("../../.netlify/lib/security-headers.cjs");
+const {
+	handler: syndicateHandler,
+} = require("../../.netlify/functions/syndicate-trigger.cjs");
+const { headers: edgeHeaders } =
+	await import("../../.netlify/lib/security-headers.js");
 
 const config = fs.readFileSync("netlify.toml", "utf8");
 const globalHeaders = config.match(
@@ -29,6 +40,84 @@ test("security headers apply to all static paths", () => {
 	assert.ok(!directives.get("script-src").includes("'unsafe-inline'"));
 	assert.match(globalHeaders, /Strict-Transport-Security = "max-age=31536000"/);
 	assert.doesNotMatch(config, /X-XSS-Protection|Report-To|report-to/);
+});
+
+test("dynamic handlers apply strict security headers to their responses", async () => {
+	assert.deepEqual(edgeHeaders, functionHeaders);
+	assert.equal(
+		functionHeaders["Content-Security-Policy"],
+		"default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'",
+	);
+	assert.equal(
+		functionHeaders["Strict-Transport-Security"],
+		"max-age=31536000",
+	);
+
+	for (const [event, expectedStatus] of [
+		[{ httpMethod: "GET", headers: {} }, 405],
+		[{ httpMethod: "POST", headers: {} }, 401],
+		[
+			{
+				httpMethod: "POST",
+				headers: { "x-netlify-signature": "present" },
+				body: JSON.stringify({ state: "building" }),
+			},
+			200,
+		],
+	]) {
+		const response = await syndicateHandler(event, {});
+		assert.equal(response.statusCode, expectedStatus);
+		assert.deepEqual(
+			Object.fromEntries(
+				Object.entries(functionHeaders).map(([name, value]) => [
+					name.toLowerCase(),
+					value,
+				]),
+			),
+			Object.fromEntries(
+				Object.entries(response.headers)
+					.filter(([name]) => name !== "Content-Type")
+					.map(([name, value]) => [name.toLowerCase(), value]),
+			),
+		);
+		assert.equal(
+			response.headers["Content-Type"],
+			"application/json; charset=utf-8",
+		);
+	}
+
+	const latestLinks = await (
+		await import("../../.netlify/edge-functions/latest-links.js")
+	).default();
+	assert.equal(
+		latestLinks.headers.get("content-security-policy"),
+		functionHeaders["Content-Security-Policy"],
+	);
+	assert.equal(
+		latestLinks.headers.get("strict-transport-security"),
+		functionHeaders["Strict-Transport-Security"],
+	);
+	await latestLinks.body.cancel();
+
+	const previousDeno = globalThis.Deno;
+	globalThis.Deno = { env: { get: () => "expected-secret" } };
+	try {
+		const response = await (
+			await import("../../.netlify/edge-functions/og-image.js")
+		).default(new Request("https://example.com/api/og-image"));
+		assert.equal(response.status, 511);
+		assert.equal(
+			response.headers.get("content-security-policy"),
+			functionHeaders["Content-Security-Policy"],
+		);
+		assert.equal(
+			response.headers.get("strict-transport-security"),
+			functionHeaders["Strict-Transport-Security"],
+		);
+	} finally {
+		if (previousDeno === undefined) delete globalThis.Deno;
+		else globalThis.Deno = previousDeno;
+	}
 });
 
 test("built HTML scripts and frames are covered by the policy", (t) => {

@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { Octokit } = require("@octokit/rest");
+const { jsonResponse } = require("../lib/security-headers.cjs");
 const octokit = new Octokit({
 	auth: process.env.GITHUB_ACCESS_TOKEN,
 	request: {
@@ -85,18 +86,12 @@ exports.handler = async () => {
 			}),
 		);
 
-		return {
-			statusCode: 200,
-			body: '{"success":"true"}',
-		};
+		return jsonResponse(200, { success: "true" });
 	} catch (error) {
 		console.error(error);
-		return {
-			statusCode: error.status || 500,
-			body: JSON.stringify({
-				success: false,
-				message: error.message,
-			}),
-		};
+		return jsonResponse(error.status || 500, {
+			success: false,
+			message: error.message,
+		});
 	}
 };

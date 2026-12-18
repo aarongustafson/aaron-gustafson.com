@@ -1,20 +1,16 @@
 // Netlify function to trigger GitHub workflow after successful deploy
+const { jsonResponse } = require("../lib/security-headers.cjs");
+
 exports.handler = async (event, context) => {
 	// Only handle POST requests
 	if (event.httpMethod !== "POST") {
-		return {
-			statusCode: 405,
-			body: JSON.stringify({ error: "Method Not Allowed" }),
-		};
+		return jsonResponse(405, { error: "Method Not Allowed" });
 	}
 
 	// Verify it's from Netlify (basic security)
 	const netlifySignature = event.headers["x-netlify-signature"];
 	if (!netlifySignature) {
-		return {
-			statusCode: 401,
-			body: JSON.stringify({ error: "Unauthorized" }),
-		};
+		return jsonResponse(401, { error: "Unauthorized" });
 	}
 
 	try {
@@ -25,13 +21,10 @@ exports.handler = async (event, context) => {
 
 		// Only trigger on successful deploy
 		if (payload.state !== "ready") {
-			return {
-				statusCode: 200,
-				body: JSON.stringify({
-					message: "Deploy not ready yet, skipping syndication",
-					state: payload.state,
-				}),
-			};
+			return jsonResponse(200, {
+				message: "Deploy not ready yet, skipping syndication",
+				state: payload.state,
+			});
 		}
 
 		// Trigger GitHub Actions workflow
@@ -59,34 +52,25 @@ exports.handler = async (event, context) => {
 
 		if (githubResponse.ok) {
 			console.log("✅ GitHub workflow triggered successfully");
-			return {
-				statusCode: 200,
-				body: JSON.stringify({
-					success: true,
-					message: "Syndication workflow triggered",
-					deploy_id: payload.id,
-				}),
-			};
+			return jsonResponse(200, {
+				success: true,
+				message: "Syndication workflow triggered",
+				deploy_id: payload.id,
+			});
 		} else {
 			const errorText = await githubResponse.text();
 			console.error("❌ Failed to trigger GitHub workflow:", errorText);
-			return {
-				statusCode: 500,
-				body: JSON.stringify({
-					success: false,
-					error: "Failed to trigger workflow",
-					github_status: githubResponse.status,
-				}),
-			};
+			return jsonResponse(500, {
+				success: false,
+				error: "Failed to trigger workflow",
+				github_status: githubResponse.status,
+			});
 		}
 	} catch (error) {
 		console.error("❌ Error in webhook handler:", error);
-		return {
-			statusCode: 500,
-			body: JSON.stringify({
-				success: false,
-				error: error.message,
-			}),
-		};
+		return jsonResponse(500, {
+			success: false,
+			error: error.message,
+		});
 	}
 };
