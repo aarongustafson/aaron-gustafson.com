@@ -21,7 +21,7 @@ const globalHeaders = config.match(
 	/\[\[headers\]\]\s+for = "\/\*"\s+\[headers\.values\]([\s\S]*?)(?=\n\[\[|\n#|$)/,
 )?.[1];
 const policy = globalHeaders?.match(
-	/^Content-Security-Policy = "([^"]+)"$/m,
+	/^Content-Security-Policy-Report-Only = "([^"]+)"$/m,
 )?.[1];
 const directives = new Map(
 	(policy || "").split(";").map((part) => {
@@ -38,6 +38,13 @@ test("security headers apply to all static paths", () => {
 	assert.deepEqual(directives.get("base-uri"), ["'self'"]);
 	assert.deepEqual(directives.get("frame-ancestors"), ["'self'"]);
 	assert.ok(!directives.get("script-src").includes("'unsafe-inline'"));
+	for (const origin of ["https://api.github.com", "https://res.cloudinary.com"]) {
+		assert.ok(directives.get("connect-src").includes(origin));
+	}
+	for (const origin of ["https://learn.microsoft.com", "https://web.archive.org"]) {
+		assert.ok(directives.get("media-src").includes(origin));
+	}
+	assert.match(config, /Content-Security-Policy = "default-src \*/);
 	assert.match(globalHeaders, /Strict-Transport-Security = "max-age=31536000"/);
 	assert.doesNotMatch(config, /X-XSS-Protection|Report-To|report-to/);
 });
@@ -133,6 +140,19 @@ test("built HTML scripts and frames are covered by the policy", (t) => {
 
 	const scripts = new Set(directives.get("script-src"));
 	const frames = new Set(directives.get("frame-src"));
+	const allows = (sources, value) => {
+		const url = new URL(value, "https://example.com");
+		if (url.protocol === "http:") url.protocol = "https:";
+		return [...sources].some((source) => {
+			if (!source.startsWith("https://")) return false;
+			const allowed = new URL(source);
+			return url.origin === allowed.origin &&
+				(allowed.pathname === "/" ||
+					(allowed.pathname.endsWith("/")
+						? url.pathname.startsWith(allowed.pathname)
+						: url.pathname === allowed.pathname));
+		});
+	};
 	const problems = [];
 	let count = 0;
 	function scan(directory) {
@@ -161,7 +181,7 @@ test("built HTML scripts and frames are covered by the policy", (t) => {
 									attrs.src,
 									"https://example.com",
 								).origin.replace(/^http:/, "https:");
-								if (!scripts.has(origin))
+								if (!allows(scripts, attrs.src))
 									problems.push(`${file}: script ${origin}`);
 							}
 							if (
@@ -172,7 +192,7 @@ test("built HTML scripts and frames are covered by the policy", (t) => {
 									attrs.src,
 									"https://example.com",
 								).origin.replace(/^http:/, "https:");
-								if (!frames.has(origin))
+								if (!allows(frames, attrs.src))
 									problems.push(`${file}: frame ${origin}`);
 							}
 						},
