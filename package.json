@@ -132,8 +132,7 @@
 		"minimatch@^10.2.2": "11.0.15",
 		"semver": "7.8.6",
 		"semver-regex": "^4.0.5",
-		"trim-newlines": "^4.0.2",
-		"zod": "4.6.7"
+		"trim-newlines": "^4.0.2"
 	},
 	"prettier": {
 		"useTabs": true,
