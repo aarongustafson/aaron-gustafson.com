@@ -47,7 +47,7 @@ jobs:
           node-version: "26"
 
       - name: Install dependencies
-        run: npm install node-fetch@3
+        run: npm ci --omit=dev --ignore-scripts
 
       - name: Resolve latest processed items cache key
         id: syndication-cache-latest

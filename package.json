@@ -108,6 +108,7 @@
 		"merge-stream": "^2.0.0",
 		"netlify-plugin-cache-folder": "0.0.8",
 		"netlify-plugin-github-dispatch": "github:aarongustafson/netlify-plugin-github-dispatch",
+		"netlify-plugin-webmentions": "1.1.1",
 		"node-fetch": "^3.3.2",
 		"sass": "^1.88.0",
 		"sharp": "^0.35.5",
@@ -133,7 +134,13 @@
 		"minimatch@^10.2.2": "11.0.15",
 		"semver": "7.8.6",
 		"semver-regex": "^4.0.5",
-		"trim-newlines": "^4.0.2"
+		"trim-newlines": "^4.0.2",
+		"@remy/webmention": {
+			"cheerio@^0.22.0": "1.2.0"
+		},
+		"optimist": {
+			"minimist": "0.2.4"
+		}
 	},
 	"prettier": {
 		"useTabs": true,
