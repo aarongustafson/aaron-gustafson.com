@@ -131,6 +131,9 @@
 		"nth-check": "^2.1.1",
 		"semver-regex": "^4.0.5",
 		"trim-newlines": "^4.0.2",
+		"@remy/webmention": {
+			"cheerio@^0.22.0": "1.2.0"
+		},
 		"optimist": {
 			"minimist": "0.2.4"
 		}

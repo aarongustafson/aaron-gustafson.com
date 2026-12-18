@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import test from "node:test";
 import yaml from "js-yaml";
 
@@ -7,6 +8,35 @@ const read = (path) =>
 	readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflow = (name) => yaml.load(read(`.github/workflows/${name}.yml`));
 const steps = (name, job) => workflow(name).jobs[job].steps;
+
+test("the locked webmentions plugin discovers HTML endpoints", () => {
+	const require = createRequire(import.meta.resolve("@remy/webmention"));
+	const { findEndpoints } = require("./endpoint.js");
+	assert.deepEqual(
+		findEndpoints(
+			'<link rel="webmention" href="/webmention">',
+			"https://example.test/article",
+		),
+		{ url: "https://example.test/webmention", type: "webmention" },
+	);
+});
+
+test("the locked webmentions plugin extracts outgoing links from feeds", async () => {
+	const require = createRequire(import.meta.resolve("@remy/webmention"));
+	const Webmention = require("./webmention.js");
+	const mention = new Webmention({ limit: 1 });
+	const entries = await mention.getLinksFromFeed({
+		xml: `<rss version="2.0"><channel>
+			<title>Feed</title><link>https://example.test/</link><description>Feed</description>
+			<item><title>Post</title><link>https://example.test/post</link>
+			<description><![CDATA[<a href="https://target.test/article">Link</a>]]></description></item>
+		</channel></rss>`,
+	});
+	assert.deepEqual(entries, [{
+		permalink: "https://example.test/post",
+		links: ["https://target.test/article"],
+	}]);
+});
 
 test("syndication jobs install the locked production dependencies", () => {
 	for (const [name, job] of [

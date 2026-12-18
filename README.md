@@ -38,6 +38,12 @@ The dependency audit workflow lists the installed tree and runs `npm audit` on
 the current lockfile for pull requests, pushes to main, and weekly. Vulnerability
 findings appear as warnings; audit errors fail the workflow.
 
+The locked webmentions plugin uses `uuid` 3, affected by
+[GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq).
+Its bundled code calls `uuid/v4` without a caller-supplied buffer; exposure
+to the reported v3/v5/v6 buffer issue has not been established. Recheck the
+plugin and its dependencies by 2027-01-17.
+
 Then start the local authoring server:
 
 ```sh
