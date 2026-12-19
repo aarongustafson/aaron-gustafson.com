@@ -17,10 +17,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Checkout latest webmention cache
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-cache
+          sparse-checkout: |
+            _cache/webmentions.json
+            _cache/webmentions_processed.json
+            _cache/webmentions_processed.gz
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: npm
+      - name: Use latest webmention cache
+        run: |
+          cp main-cache/_cache/webmentions.json _cache/
+          cp main-cache/_cache/webmentions_processed.json _cache/
+          cp main-cache/_cache/webmentions_processed.gz _cache/
+          rm -rf main-cache
       - run: npm ci
       - run: npm test
       - run: npm run clean && npm run build

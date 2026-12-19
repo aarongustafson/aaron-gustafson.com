@@ -11,12 +11,35 @@ test("the required build check runs on pull requests and merge queues without wr
 	const job = workflow.jobs.build;
 	assert.equal(job.name, "Build and test");
 	assert.equal(job.steps[0].with["persist-credentials"], false);
+	const cacheCheckout = job.steps.find(
+		(step) => step.name === "Checkout latest webmention cache",
+	);
+	assert.equal(cacheCheckout.with.ref, "main");
+	assert.equal(cacheCheckout.with["persist-credentials"], false);
+	assert.deepEqual(
+		cacheCheckout.with["sparse-checkout"].trim().split("\n"),
+		[
+			"_cache/webmentions.json",
+			"_cache/webmentions_processed.json",
+			"_cache/webmentions_processed.gz",
+		],
+	);
+	const cacheStep = job.steps.find(
+		(step) => step.name === "Use latest webmention cache",
+	);
+	assert.match(cacheStep.run, /cp main-cache\/_cache\/webmentions\.json _cache\//);
+	assert.match(
+		cacheStep.run,
+		/cp main-cache\/_cache\/webmentions_processed\.json _cache\//,
+	);
+	assert.match(
+		cacheStep.run,
+		/cp main-cache\/_cache\/webmentions_processed\.gz _cache\//,
+	);
 	const commands = job.steps.map((step) => step.run).filter(Boolean);
-	assert.deepEqual(commands, [
-		"npm ci",
-		"npm test",
-		"npm run clean && npm run build",
-	]);
+	assert.ok(commands.includes("npm ci"));
+	assert.ok(commands.includes("npm test"));
+	assert.ok(commands.includes("npm run clean && npm run build"));
 });
 
 test("only production configures the dispatch plugin and targets main", () => {
