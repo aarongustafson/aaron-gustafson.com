@@ -9,8 +9,8 @@ import yaml from "js-yaml";
 import { restoreCache } from "../../plugins/webmention-cache/index.js";
 
 process.env.WEBMENTION_IO_TOKEN = "test-token";
-const { default: refresh, fetchWebmentions, mergeWebmentions } = await import(
-	"../../src/_data/webmentions.js"
+const { refreshWebmentions: refresh, fetchWebmentions, mergeWebmentions } = await import(
+	"../../_11ty/webmentions-cache.js"
 );
 
 test("refresh workflow uses trusted base code only and runs once when a PR opens", () => {
@@ -142,5 +142,6 @@ test("cache commit preserves PR changes and rejects a moved branch", (t) => {
 	execFileSync("bash", ["-c", command], { cwd: repo, env, stdio: "pipe" });
 	assert.equal(git(["--git-dir", remote, "show", "feature:content"], root), "PR change");
 	assert.equal(git(["--git-dir", remote, "show", "feature:_cache/webmentions.json"], root), "fresh");
+	fs.writeFileSync(path.join(repo, "_cache", "webmentions.json"), "newer");
 	assert.throws(() => execFileSync("bash", ["-c", command], { cwd: repo, env, stdio: "pipe" }));
 });
