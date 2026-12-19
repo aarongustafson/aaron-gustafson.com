@@ -17,7 +17,9 @@ protected. Do not record secret values or screenshots in the repository.
 3. After the new workflow has run, select **Build and test** from
    **GitHub Actions** as the required check, not “any source.” The `Build`
    workflow runs on pull requests and merge queues with read-only permissions;
-   it installs the lockfile, runs tests, and performs a clean site build. Do
+   it installs the lockfile, runs tests, and performs a clean site build. Before
+   building, it copies the latest raw and processed webmention caches from
+   `main` into the PR workspace so the check does not use a stale PR copy. Do
    not use a path filter or permit skipped checks for this required job.
 4. Require at least one independent approval, dismiss stale approvals, and
    require approval of the most recent reviewable push where staffing permits.

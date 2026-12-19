@@ -27,6 +27,10 @@ test("the required build check runs on pull requests and merge queues without wr
 	const cacheStep = job.steps.find(
 		(step) => step.name === "Use latest webmention cache",
 	);
+	const buildStepIndex = job.steps.findIndex((step) =>
+		step.run?.includes("npm run clean && npm run build"),
+	);
+	assert.ok(job.steps.indexOf(cacheStep) < buildStepIndex);
 	assert.match(cacheStep.run, /cp main-cache\/_cache\/webmentions\.json _cache\//);
 	assert.match(
 		cacheStep.run,
