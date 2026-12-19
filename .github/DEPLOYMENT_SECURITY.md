@@ -17,10 +17,9 @@ protected. Do not record secret values or screenshots in the repository.
 3. After the new workflow has run, select **Build and test** from
    **GitHub Actions** as the required check, not “any source.” The `Build`
    workflow runs on pull requests and merge queues with read-only permissions;
-   it installs the lockfile, runs tests, and performs a clean site build. Before
-   building, it copies the latest raw and processed webmention caches from
-   `main` into the PR workspace so the check does not use a stale PR copy. Do
-   not use a path filter or permit skipped checks for this required job.
+   it installs the lockfile, runs tests, and performs a clean site build using
+   the PR's committed webmention cache. Do not use a path filter or permit
+   skipped checks for this required job.
 4. Require at least one independent approval, dismiss stale approvals, and
    require approval of the most recent reviewable push where staffing permits.
    Pay particular attention to deployment configuration, workflows, plugins,
@@ -75,6 +74,33 @@ Do not use a standing bypass for automation or routine publishing.
    the site or plan cannot prevent untrusted builds from accessing production
    secrets or causing production effects, disable those preview builds until
    isolation is in place.
+
+## Webmention cache refresh
+
+The **Refresh webmentions** workflow runs once when a PR targeting `main` is
+opened. For branches in this repository, it checks out only the PR's trusted
+base commit, fetches and processes webmentions, then commits only the three
+webmention cache files to the PR branch. A GitHub App token is necessary so
+the new commit triggers the required build check. The original check may run
+before the refresh; merge only after the check for the latest commit succeeds.
+
+After this workflow is merged into `main`, configure these GitHub Actions
+secrets: `WEBMENTION_IO_TOKEN`, `WEBMENTION_APP_ID`, and
+`WEBMENTION_APP_PRIVATE_KEY`. Install a dedicated GitHub App limited to this
+repository with Contents read/write permission. Keep the app and credentials
+out of branch-protection bypass lists. The workflow fails if refresh or
+credentials fail, or if the PR branch changes during refresh; it does not
+force-push. Since it runs only on opening, resolve failures manually or open a
+new PR. Fork PRs are intentionally skipped: refresh the cache in a separate
+trusted PR and merge it first, then update the fork PR branch.
+
+Netlify preserves the checked-out webmention files when restoring `_cache`
+and does not fetch new webmentions during builds. A PR opened while `main` has
+an older cache starts with that cache, then fetches fresh mentions. The
+`Build and test` job uses the PR's committed cache rather than replacing it
+with `main`'s copy. Confirm the app-triggered check and a production deploy
+before relying on this flow; Netlify credentials and deployed settings cannot
+be verified by repository code alone.
 
 ## Verification
 
