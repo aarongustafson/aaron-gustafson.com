@@ -435,4 +435,3 @@ export async function refreshWebmentions(fetcher = fetchWebmentions) {
 		totalCount: processedData.totalCount,
 	};
 }
-
