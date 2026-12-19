@@ -342,11 +342,9 @@ export async function refreshWebmentions(fetcher = fetchWebmentions) {
 	const cacheHasData = cache.children && cache.children.length > 0;
 
 	// Check if we need to regenerate processed cache
-	const needsReprocessing = shouldReprocessCache(
-		processedData,
-		cache,
-		cacheHasData,
-	);
+	const needsReprocessing =
+		process.env.WEBMENTION_DISABLE_FETCH === "true" ||
+		shouldReprocessCache(processedData, cache, cacheHasData);
 
 	if (needsReprocessing && cacheHasData) {
 		console.log(`>>> ${cache.children.length} webmentions loaded from cache`);
