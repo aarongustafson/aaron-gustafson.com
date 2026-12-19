@@ -173,6 +173,9 @@ function saveProcessedCache(data) {
 					`>>> Processed cache compressed: ${compressionRatio}% reduction (${(jsonSize / 1024 / 1024).toFixed(1)}MB -> ${(compressed.length / 1024 / 1024).toFixed(1)}MB)`,
 				);
 			} catch (compressionError) {
+				if (process.env.WEBMENTION_REFRESH_REQUIRED === "true") {
+					throw compressionError;
+				}
 				console.warn(
 					`>>> Failed to compress cache: ${compressionError.message}`,
 				);
@@ -181,11 +184,15 @@ function saveProcessedCache(data) {
 				);
 			}
 		} else {
+			if (fs.existsSync(COMPRESSED_CACHE_FILE)) {
+				fs.unlinkSync(COMPRESSED_CACHE_FILE);
+			}
 			console.log(
 				`>>> Processed cache saved: ${(jsonSize / 1024 / 1024).toFixed(1)}MB`,
 			);
 		}
 	} catch (error) {
+		if (process.env.WEBMENTION_REFRESH_REQUIRED === "true") throw error;
 		console.error(`>>> Failed to save processed cache: ${error.message}`);
 		console.error(">>> Build may be slower on subsequent runs");
 		// Don't throw - allow build to continue without cache
@@ -252,9 +259,12 @@ function optimizeWebmention(mention) {
 	return optimized;
 }
 
-async function fetchWebmentions(since, perPage = 10000) {
+export async function fetchWebmentions(since, perPage = 10000, fetcher = fetch) {
 	// If we dont have a domain name or token, abort
 	if (!domain || !TOKEN) {
+		if (process.env.WEBMENTION_REFRESH_REQUIRED === "true") {
+			throw new Error("Cannot refresh webmentions: missing domain or token");
+		}
 		console.warn(">>> unable to fetch webmentions: missing domain or token");
 		return false;
 	}
@@ -264,7 +274,7 @@ async function fetchWebmentions(since, perPage = 10000) {
 	if (since) {
 		url += `&since=${since}`;
 	}
-	const response = await fetch(url);
+	const response = await fetcher(url);
 
 	if (response.ok) {
 		const feed = await response.json();
@@ -274,12 +284,15 @@ async function fetchWebmentions(since, perPage = 10000) {
 		return feed;
 	}
 
+	if (process.env.WEBMENTION_REFRESH_REQUIRED === "true") {
+		throw new Error(`Webmention API returned HTTP ${response.status}`);
+	}
 	return null;
 }
 
 // Merge fresh webmentions with cached entries, unique per id
-function mergeWebmentions(a, b) {
-	return unionBy(a.children, b.children, "wm-id");
+export function mergeWebmentions(a, b) {
+	return unionBy(b.children, a.children, "wm-id");
 }
 
 // save combined webmentions in cache file
@@ -292,10 +305,8 @@ function writeToCache(data) {
 		fs.mkdirSync(dir);
 	}
 	// write data to cache json file
-	fs.writeFile(CACHE_FILE_PATH, fileContent, (err) => {
-		if (err) throw err;
-		console.log(`>>> webmentions cached to ${CACHE_FILE_PATH}`);
-	});
+	fs.writeFileSync(CACHE_FILE_PATH, fileContent);
+	console.log(`>>> webmentions cached to ${CACHE_FILE_PATH}`);
 }
 
 // get cache contents from json file
@@ -322,7 +333,7 @@ function excludeSpammers(feed) {
 	return feed;
 }
 
-export default async function () {
+export default async function (fetcher = fetchWebmentions) {
 	console.log(">>> Reading webmentions from cache...");
 
 	// Try to load preprocessed data first for fastest builds
@@ -352,12 +363,7 @@ export default async function () {
 		processedData.lastFetched = cache.lastFetched || new Date().toISOString();
 
 		// Save for future builds (only if significant changes)
-		if (
-			!processedData ||
-			optimizedChildren.length !== processedData.totalCount
-		) {
-			saveProcessedCache(processedData);
-		}
+		saveProcessedCache(processedData);
 
 		const processingTime = Date.now() - startTime;
 		console.log(`>>> Processing completed in ${processingTime}ms`);
@@ -381,11 +387,17 @@ export default async function () {
 	}
 
 	// Handle production updates
-	if (process.env.NODE_ENV === "production") {
+	if (
+		process.env.NODE_ENV === "production" &&
+		process.env.WEBMENTION_DISABLE_FETCH !== "true"
+	) {
 		console.log(">>> Checking for new webmentions...");
-		const feed = await fetchWebmentions(cache.lastFetched);
+		const feed = await fetcher(cache.lastFetched);
 
 		if (feed) {
+			if (!Array.isArray(feed.children)) {
+				throw new Error("Invalid webmention API response");
+			}
 			console.log(">>> New webmentions found, updating cache...");
 			const mergedChildren = mergeWebmentions(cache, feed);
 

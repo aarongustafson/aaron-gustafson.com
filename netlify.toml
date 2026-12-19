@@ -9,7 +9,7 @@ framework = "eleventy"
 publish = "dist"
 
 [[plugins]]
-package = "netlify-plugin-cache-folder"
+package = "./plugins/webmention-cache"
 
 [[plugins]]
 package = "./plugins/share-cards-cache"
@@ -37,6 +37,7 @@ branch = "main"
 # This helps with function execution
 NODE_VERSION = "22"
 DISABLE_IMAGE_OPTIMIZATION = "1"
+WEBMENTION_DISABLE_FETCH = "true"
 
 # Post-deploy hook for social media syndication
 [build.processing]
