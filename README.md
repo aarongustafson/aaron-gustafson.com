@@ -56,8 +56,10 @@ the commands below.
    collection. Publishing a post also generates its share card, checks metadata,
    and runs Sequoia to publish new or changed posts to AT Protocol.
 5. **Build and deploy.** Run `npm run build` for a production build. A
-   successful Netlify deployment triggers the syndication workflow, which
-   shares newly published posts and links.
+   successful production Netlify deployment triggers the syndication workflow,
+   which shares newly published posts and links. See the
+   [deployment security runbook](.github/DEPLOYMENT_SECURITY.md) for the
+   required GitHub and Netlify controls.
 
 ## Creating content
 

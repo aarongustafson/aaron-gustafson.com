@@ -9,7 +9,7 @@ framework = "eleventy"
 publish = "dist"
 
 [[plugins]]
-package = "netlify-plugin-cache-folder"
+package = "./plugins/webmention-cache"
 
 [[plugins]]
 package = "./plugins/share-cards-cache"
@@ -24,18 +24,20 @@ baseUrl = "https://www.aaron-gustafson.com"
 feedPath = "/feeds/all.xml"
 limit = 5
 
-[[plugins]]
+[[context.production.plugins]]
 package = "netlify-plugin-github-dispatch"
-[plugins.inputs]
+[context.production.plugins.inputs]
 owner = "aarongustafson"
 repo = "aaron-gustafson.com"
 workflow = "syndicate-content.yml"
+branch = "main"
 
 # Deploy notifications for syndication
 [build.environment]
 # This helps with function execution
 NODE_VERSION = "22"
 DISABLE_IMAGE_OPTIMIZATION = "1"
+WEBMENTION_DISABLE_FETCH = "true"
 
 # Post-deploy hook for social media syndication
 [build.processing]
@@ -125,10 +127,6 @@ Access-Control-Allow-Origin = "*"
 Access-Control-Allow-Methods = "GET,HEAD,OPTIONS,POST"
 Access-Control-Allow-Headers = "Accept,X-Requested-With,Content-Type,Cache-Control,mode"
 Cache-Control = "no-cache"
-
-# Temporarily disabled due to timeout issues
-# [functions."deploy-succeeded"]
-#	included_files = ["_cache/*.*"]
 
 [functions]
 deno_import_map = "./.netlify/edge-functions/import_map.json"

@@ -153,84 +153,13 @@ In the IFTTT Pinterest action (Create a pin):
 - **Description**: `{{Value1}}\n\n{{Value3}}`
 - **Board**: Select your Reading List board
 
-## Netlify Webhook Setup
+## Netlify deployment trigger
 
-Configure Netlify to trigger the GitHub workflow after successful deployments:
-
-### Option 1: Netlify Build Hook (Recommended)
-
-1. In your Netlify site settings, go to Build & Deploy → Build hooks
-2. Create a new build hook with URL pointing to GitHub:
-   ```
-   https://api.github.com/repos/aarongustafson/aaron-gustafson.com/dispatches
-   ```
-3. Add this to your `netlify.toml`:
-   ```toml
-   [[plugins]]
-   package = "netlify-plugin-github-dispatch"
-   [plugins.inputs]
-   repo = "aarongustafson/aaron-gustafson.com"
-   token = "${GITHUB_ACCESS_TOKEN}"
-   event = "netlify-deploy-succeeded"
-   ```
-
-**Note**: The Netlify environment variable should be named `GITHUB_ACCESS_TOKEN`.
-
-### Option 2: Custom Function
-
-Create `.netlify/functions/github-dispatch.js`:
-
-```javascript
-exports.handler = async (event, context) => {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
-  }
-
-  const { default: fetch } = await import("node-fetch");
-
-  try {
-    const response = await fetch(
-      "https://api.github.com/repos/aarongustafson/aaron-gustafson.com/dispatches",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `token ${process.env.GITHUB_ACCESS_TOKEN}`,
-          "Content-Type": "application/json",
-          "User-Agent": "Netlify-Function",
-        },
-        body: JSON.stringify({
-          event_type: "netlify-deploy-succeeded",
-          client_payload: {
-            site_id: event.headers["x-netlify-site-id"],
-            deploy_id: event.headers["x-netlify-deploy-id"],
-          },
-        }),
-      },
-    );
-
-    return {
-      statusCode: response.ok ? 200 : 500,
-      body: JSON.stringify({
-        success: response.ok,
-        status: response.status,
-      }),
-    };
-  } catch (error) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: error.message }),
-    };
-  }
-};
-```
-
-### Option 3: Webhook to GitHub Repository Dispatch
-
-1. Go to your repository settings → Webhooks
-2. Add webhook with:
-   - Payload URL: `https://your-site.netlify.app/.netlify/functions/github-dispatch`
-   - Content type: `application/json`
-   - Events: `deployment_status`
+The production-only plugin in `netlify.toml` dispatches the workflow on `main`
+using the Netlify build environment's `GITHUB_TOKEN`. Do not add a public
+dispatch function or an unrestricted deployment webhook. Follow the
+[deployment security runbook](DEPLOYMENT_SECURITY.md) to scope the token,
+review other triggers, and verify preview isolation.
 
 ## Testing
 
