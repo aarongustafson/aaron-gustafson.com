@@ -17,6 +17,10 @@ test("the required build check runs on pull requests and merge queues without wr
 		"npm test",
 		"npm run clean && npm run build",
 	]);
+	const build = job.steps.find(
+		(step) => step.run === "npm run clean && npm run build",
+	);
+	assert.equal(build.env.WEBMENTION_DISABLE_FETCH, "true");
 });
 
 test("only production configures the dispatch plugin and targets main", () => {

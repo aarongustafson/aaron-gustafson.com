@@ -26,3 +26,4 @@ jobs:
       - run: npm run clean && npm run build
         env:
           DISABLE_IMAGE_OPTIMIZATION: "1"
+          WEBMENTION_DISABLE_FETCH: "true"
