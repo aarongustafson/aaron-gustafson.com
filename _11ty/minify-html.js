@@ -8,6 +8,8 @@ export default function minifyHtml(content) {
 		conservativeCollapse: true,
 		continueOnParseError: true,
 		removeComments: true,
-		ignoreCustomFragments: [/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi],
+		ignoreCustomFragments: [
+			/<script\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/script\b[^>]*>/gi,
+		],
 	});
 }

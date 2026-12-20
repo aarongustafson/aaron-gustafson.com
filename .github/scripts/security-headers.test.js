@@ -26,7 +26,7 @@ const directives = new Map(
 test("production HTML minification preserves inline scripts and preformatted text", async () => {
 	const script =
 		"\n  const message = 'hello world';\n  console.log(message);\n";
-	const source = `<!doctype html>\n<!-- comment -->\n<!\u2013 legacy \u2013>\n<p>  hello   world  </p>\n<pre>  keep   spaces\n  here</pre>\n<script>${script}</script>\n<script type="importmap">{ "imports": {} }</script>`;
+	const source = `<!doctype html>\n<!-- comment -->\n<!\u2013 legacy \u2013>\n<p>  hello   world  </p>\n<pre>  keep   spaces\n  here</pre>\n<script>${script}</script>\n<script type="importmap">{ "imports": {} }</script>\n<script data-test=">">${script}</script extra>`;
 	const output = await minifyHtml.call(
 		{ page: { outputPath: "dist/test.html" } },
 		source,
@@ -39,6 +39,7 @@ test("production HTML minification preserves inline scripts and preformatted tex
 	assert.ok(
 		output.includes('<script type="importmap">{ "imports": {} }</script>'),
 	);
+	assert.ok(output.includes(`<script data-test=">">${script}</script extra>`));
 	assert.equal(
 		await minifyHtml.call({ page: { outputPath: "dist/feed.xml" } }, source),
 		source,
