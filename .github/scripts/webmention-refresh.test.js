@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import yaml from "js-yaml";
 import { restoreCache } from "../../plugins/webmention-cache/index.js";
 
@@ -70,6 +70,83 @@ test("refresh merges updated IDs and saves a consistent cache", async (t) => {
 	process.env.WEBMENTION_DISABLE_FETCH = "true";
 	await refresh(() => assert.fail("Netlify must not fetch webmentions"));
 	await assert.rejects(fetchWebmentions(null, 100, async () => ({ ok: false, status: 403 })), /HTTP 403/);
+});
+
+test("disabled fetching regenerates an explicitly empty raw cache", async (t) => {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), "webmention-empty-cache-"));
+	const cwd = process.cwd();
+	const oldEnv = { ...process.env };
+	t.after(() => {
+		process.chdir(cwd);
+		process.env = oldEnv;
+		fs.rmSync(root, { recursive: true, force: true });
+	});
+	process.chdir(root);
+	process.env.NODE_ENV = "production";
+	process.env.WEBMENTION_DISABLE_FETCH = "true";
+	fs.mkdirSync("_cache");
+	fs.writeFileSync(
+		"_cache/webmentions.json",
+		JSON.stringify({ lastFetched: "2020-01-01T00:00:00.000Z", children: [] }),
+	);
+	fs.writeFileSync(
+		"_cache/webmentions_processed.gz",
+		gzipSync(
+			JSON.stringify({
+				lastProcessed: "2021-01-01",
+				lastFetched: "2020-01-01T00:00:00.000Z",
+				totalCount: 1,
+				urlIndex: { "https://example.test/": [1] },
+				compactData: { 1: { "wm-id": 1 } },
+			}),
+		),
+	);
+
+	await refresh(() => assert.fail("Netlify must not fetch webmentions"));
+
+	const processed = JSON.parse(
+		fs.readFileSync("_cache/webmentions_processed.json", "utf8"),
+	);
+	assert.equal(processed.totalCount, 0);
+	assert.deepEqual(processed.urlIndex, {});
+	assert.deepEqual(processed.compactData, {});
+	assert.equal(fs.existsSync("_cache/webmentions_processed.gz"), false);
+});
+
+test("disabled fetching keeps processed data when the raw cache is absent", async (t) => {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), "webmention-missing-cache-"));
+	const cwd = process.cwd();
+	const oldEnv = { ...process.env };
+	t.after(() => {
+		process.chdir(cwd);
+		process.env = oldEnv;
+		fs.rmSync(root, { recursive: true, force: true });
+	});
+	process.chdir(root);
+	process.env.NODE_ENV = "production";
+	process.env.WEBMENTION_DISABLE_FETCH = "true";
+	fs.mkdirSync("_cache");
+	const processed = {
+		lastProcessed: "2021-01-01",
+		totalCount: 1,
+		urlIndex: { "https://example.test/": [1] },
+		compactData: { 1: { "wm-id": 1 } },
+	};
+	fs.writeFileSync(
+		"_cache/webmentions_processed.gz",
+		gzipSync(JSON.stringify(processed)),
+	);
+
+	await refresh(() => assert.fail("Netlify must not fetch webmentions"));
+
+	assert.equal(fs.existsSync("_cache/webmentions.json"), false);
+	assert.equal(fs.existsSync("_cache/webmentions_processed.json"), false);
+	assert.deepEqual(
+		JSON.parse(
+			gunzipSync(fs.readFileSync("_cache/webmentions_processed.gz")).toString(),
+		),
+		processed,
+	);
 });
 
 test("Netlify restore keeps checked-out webmention files and removes stale compressed cache", async (t) => {

@@ -338,15 +338,18 @@ export async function refreshWebmentions(fetcher = fetchWebmentions) {
 
 	// Try to load preprocessed data first for fastest builds
 	let processedData = readProcessedCache();
+	const rawCacheExists = fs.existsSync(CACHE_FILE_PATH);
 	const cache = readFromCache();
 	const cacheHasData = cache.children && cache.children.length > 0;
+	const refreshFromRawCache =
+		process.env.WEBMENTION_DISABLE_FETCH === "true" && rawCacheExists;
 
 	// Check if we need to regenerate processed cache
 	const needsReprocessing =
-		process.env.WEBMENTION_DISABLE_FETCH === "true" ||
+		refreshFromRawCache ||
 		shouldReprocessCache(processedData, cache, cacheHasData);
 
-	if (needsReprocessing && cacheHasData) {
+	if (needsReprocessing && (cacheHasData || refreshFromRawCache)) {
 		console.log(`>>> ${cache.children.length} webmentions loaded from cache`);
 		console.log(">>> Processing webmentions for optimal build performance...");
 
