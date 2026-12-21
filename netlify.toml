@@ -1,5 +1,5 @@
 [build]
-command = "npm run clean && npm run build"
+command = "npm ci && npm run clean && npm run build"
 publish = "dist"
 functions = ".netlify/functions"
 edge_functions = ".netlify/edge-functions"
@@ -39,6 +39,7 @@ branch = "main"
 [build.environment]
 # This helps with function execution
 NODE_VERSION = "22"
+NPM_FLAGS = "--no-save --ignore-scripts"
 DISABLE_IMAGE_OPTIMIZATION = "1"
 WEBMENTION_DISABLE_FETCH = "true"
 

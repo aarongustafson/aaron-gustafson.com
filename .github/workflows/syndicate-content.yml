@@ -85,9 +85,7 @@ jobs:
           node-version: "26"
 
       - name: Install dependencies
-        run: |
-          # Only install the minimal dependencies needed for syndication
-          npm install node-fetch@3 html-to-text htmlparser2
+        run: npm ci --omit=dev --ignore-scripts
 
       - name: Resolve latest processed items cache key
         id: syndication-cache-latest
