@@ -1,21 +1,38 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import test from "node:test";
+import test, { after, before } from "node:test";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+import config from "../../_tasks/config.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const source = fs.readFileSync(
-	path.join(dirname, "../../src/_javascript/post/WebmentionIO.js"),
-	"utf8",
-);
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "webmention-build-"));
+let source, minified;
+before(async () => {
+	const original = { ...config };
+	Object.assign(config, {
+		static: path.join(root, "static"),
+		destination: path.join(root, "dist"),
+	});
+	let scripts;
+	try {
+		({ default: scripts } = await import("../../_tasks/scripts.js"));
+	} finally {
+		Object.assign(config, original);
+	}
+	await scripts();
+	source = fs.readFileSync(path.join(root, "static/j/post.js"), "utf8");
+	minified = fs.readFileSync(path.join(root, "static/j/post.min.js"), "utf8");
+});
+after(() => fs.rmSync(root, { recursive: true, force: true }));
 const fixture = JSON.parse(
 	fs.readFileSync(path.join(dirname, "fixtures/webmentions.json"), "utf8"),
 );
 
-function createPage() {
+function createPage(script = source) {
 	const dom = new JSDOM(
 		`<!doctype html>
 		<html><head></head><body>
@@ -41,9 +58,48 @@ function createPage() {
 		},
 	);
 	const { window } = dom;
-	vm.runInContext(source, dom.getInternalVMContext());
+	vm.runInContext(script, dom.getInternalVMContext());
 	return window;
 }
+
+test("built post bundles use the installed sanitizer and enforce the content policy", () => {
+	const version = JSON.parse(
+		fs.readFileSync(
+			path.join(dirname, "../../node_modules/dompurify/package.json"),
+			"utf8",
+		),
+	).version;
+	for (const script of [source, minified]) {
+		const window = createPage(script);
+		assert.equal(window.DOMPurify.version, version);
+		const fragment = window.WebmentionIO._test.sanitizedContent(
+			'<p class="allowed" data-bad="x" aria-label="bad" onclick="alert(1)">Hello <strong>world</strong> <a href="https://safe.example/">safe</a> <a href="javascript:alert(1)">bad</a><img src="https://safe.example/image.png" alt="safe"><img src="data:image/svg+xml,bad"><iframe src="https://evil.example/"></iframe><script>alert(1)</script></p>',
+		);
+		const container = window.document.createElement("div");
+		container.appendChild(fragment);
+		assert.equal(
+			container.querySelector("p.allowed strong").textContent,
+			"world",
+		);
+		assert.equal(
+			container.querySelector("a[href='https://safe.example/']").rel,
+			"nofollow",
+		);
+		assert.equal(
+			container.querySelectorAll("a")[1].hasAttribute("href"),
+			false,
+		);
+		assert.equal(container.querySelectorAll("img").length, 1);
+		assert.equal(container.querySelector("img").alt, "safe");
+		assert.equal(
+			container.querySelector(
+				"iframe, script, [onclick], [data-bad], [aria-label]",
+			),
+			null,
+		);
+		window.close();
+	}
+});
 
 test("normalizes only explicit fields and rejects unsafe URLs", () => {
 	const window = createPage();
@@ -92,9 +148,9 @@ test("keeps Twitter likes with distinct favorited-by fragments", () => {
 	window.WebmentionIO.processWebmentions({ links: likes });
 
 	assert.deepEqual(
-		[...window.document.querySelectorAll(".webmentions--likes .webmention")].map(
-			(mention) => mention.id,
-		),
+		[
+			...window.document.querySelectorAll(".webmentions--likes .webmention"),
+		].map((mention) => mention.id),
 		["webmention-twitter-like-bob", "webmention-twitter-like-alice"],
 	);
 });

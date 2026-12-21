@@ -101,6 +101,8 @@ const scripts = async () => {
 						path.join(folderPath, "banner.js"),
 						path.join(folderPath, "fullscreen-control.js"),
 					]
+					: folder === "post"
+					? ["node_modules/dompurify/dist/purify.js", path.join(folderPath, "*.js")]
 					: path.join(folderPath, "*.js");
 
 			let stream = src(sourcePattern)
