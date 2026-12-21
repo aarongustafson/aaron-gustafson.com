@@ -130,7 +130,7 @@ jobs:
       # Restore cache before processing to avoid duplicates
       - name: Restore processed items cache
         id: syndication-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .github/cache
           key: ${{ steps.syndication-cache-latest.outputs.latest_key }}
@@ -219,7 +219,7 @@ jobs:
           node .github/scripts/inspect-syndication-cache.js
 
       - name: Save processed items cache
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         if: always() && steps.syndication-cache.outputs.cache-matched-key != steps.syndication-cache-key.outputs.key
         with:
           path: .github/cache
