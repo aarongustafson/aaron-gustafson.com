@@ -19,9 +19,7 @@ export default function JSONStreamFeed(url, interval) {
 			}, interval);
 		},
 		cancel() {
-			if (typeof timerId === "number") {
-				clearInterval(timerId);
-			}
+			clearInterval(timerId);
 		},
 	});
 }

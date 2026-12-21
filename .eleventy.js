@@ -18,6 +18,7 @@ import { createHeroShareCardGenerator } from "./_11ty/hero-share-card.js";
 import { htmlBaseOptions } from "./_11ty/html-base.js";
 import { shareCardOptions } from "./_11ty/share-card-config.js";
 import staticPipeline from "./_11ty/static-pipeline.js";
+import minifyHtml from "./_11ty/minify-html.js";
 const markdown_options = {
   html: true,
   linkify: true,
@@ -47,6 +48,10 @@ function getEventDate(id) {
 
 export default async (config) => {
   config.addWatchTarget("./sequoia.json");
+
+  if (PRODUCTION) {
+    config.addTransform("minify-html", minifyHtml);
+  }
 
   // Hostname used for absolute URL construction
   config.hostname = "https://www.aaron-gustafson.com";
