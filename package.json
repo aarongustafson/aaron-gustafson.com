@@ -59,7 +59,8 @@
 	},
 	"homepage": "https://aaron-gustafson.com",
 	"dependencyComments": {
-		"gulp-imagemin": "gulp-imagemin 3.x requires ESM and will require major work to overhaul"
+		"gulp-imagemin": "gulp-imagemin 3.x requires ESM and will require major work to overhaul",
+		"glob": "npm 10 may reject the lockfile with a version-scoped glob override; use an unversioned override until Sequoia upgrades."
 	},
 	"dependencies": {
 		"@11ty/eleventy": "^3.1.2",
@@ -127,7 +128,7 @@
 	"overrides": {
 		"ansi-regex@^6": "6.1.0",
 		"css-what": "8.1.0",
-		"glob@^13.0.0": "14.0.9",
+		"glob": "14.0.9",
 		"glob-parent": "~6.0.2",
 		"nth-check": "^2.1.1",
 		"minimatch@^10.1.1": "11.0.15",
