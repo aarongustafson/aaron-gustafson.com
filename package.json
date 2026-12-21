@@ -59,7 +59,8 @@
 	},
 	"homepage": "https://aaron-gustafson.com",
 	"dependencyComments": {
-		"gulp-imagemin": "gulp-imagemin 3.x requires ESM and will require major work to overhaul"
+		"gulp-imagemin": "gulp-imagemin 3.x requires ESM and will require major work to overhaul",
+		"glob": "npm 10 may reject the lockfile with a version-scoped glob override; use an unversioned override until Sequoia upgrades."
 	},
 	"dependencies": {
 		"@11ty/eleventy": "^3.1.2",
@@ -93,11 +94,9 @@
 		"gulp-concat": "^2.6.1",
 		"gulp-filter": "^7.0.0",
 		"gulp-if": "^3.0.0",
-		"gulp-newer": "^1.4.0",
 		"gulp-rename": "^2.0.0",
 		"gulp-replace": "^1.1.4",
 		"gulp-sass": "^6.0.1",
-		"gulp-svgo": "^3.0.1",
 		"gulp-uglify": "^3.0.2",
 		"html-minifier-terser": "^7.2.0",
 		"html-to-text": "^10.0.1",
@@ -114,6 +113,7 @@
 		"node-fetch": "^3.3.2",
 		"sass": "^1.88.0",
 		"sharp": "^0.35.5",
+		"svgo": "^4.1.0",
 		"through2": "^4.0.2",
 		"uglify-es": "^3.3.9",
 		"widont": "^0.4.0"
@@ -123,13 +123,17 @@
 		"plop": "^4.0.1",
 		"prettier": "^3.7.4",
 		"prettier-plugin-toml": "^2.0.6",
-		"sequoia-cli": "^0.5.7"
+		"sequoia-cli": "^0.5.8"
 	},
 	"overrides": {
 		"ansi-regex@^6": "6.1.0",
-		"css-what": "^6.1.0",
+		"css-what": "8.1.0",
+		"glob": "14.0.9",
 		"glob-parent": "~6.0.2",
 		"nth-check": "^2.1.1",
+		"minimatch@^10.1.1": "11.0.15",
+		"minimatch@^10.2.2": "11.0.15",
+		"semver": "7.8.6",
 		"semver-regex": "^4.0.5",
 		"trim-newlines": "^4.0.2"
 	},
