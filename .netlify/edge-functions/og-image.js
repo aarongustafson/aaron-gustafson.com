@@ -1,4 +1,6 @@
 // Simple Open Graph scraper implementation for Deno/Edge Functions
+import { headers as securityHeaders } from "../lib/security-headers.js";
+
 async function extractOgImage(url) {
 	try {
 		const response = await fetch(url, {
@@ -44,7 +46,13 @@ export default async function ogImage(req) {
 
 	const api_key = url.searchParams.get("key");
 	if (api_key != Deno.env.get("WEBMENTION_APP_TOKEN")) {
-		return new Response("", { status: "511" });
+		return new Response("", {
+			status: 511,
+			headers: {
+				...securityHeaders,
+				"Content-Type": "text/plain; charset=utf-8",
+			},
+		});
 	}
 
 	const targetUrl = url.searchParams.get("url");
@@ -52,5 +60,10 @@ export default async function ogImage(req) {
 	const image = await extractOgImage(targetUrl);
 	console.log("Extracted image:", image);
 
-	return new Response(JSON.stringify({ image }));
+	return new Response(JSON.stringify({ image }), {
+		headers: {
+			...securityHeaders,
+			"Content-Type": "application/json; charset=utf-8",
+		},
+	});
 }

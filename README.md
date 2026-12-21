@@ -66,8 +66,10 @@ the commands below.
    collection. Publishing a post also generates its share card, checks metadata,
    and runs Sequoia to publish new or changed posts to AT Protocol.
 5. **Build and deploy.** Run `npm run build` for a production build. A
-   successful Netlify deployment triggers the syndication workflow, which
-   shares newly published posts and links.
+   successful production Netlify deployment triggers the syndication workflow,
+   which shares newly published posts and links. See the
+   [deployment security runbook](.github/DEPLOYMENT_SECURITY.md) for the
+   required GitHub and Netlify controls.
 
 ## Creating content
 
@@ -400,6 +402,35 @@ advisory has not been established. Until compatible upstream fixes are
 available, use Sequoia only with trusted account and identity providers and
 avoid running it on untrusted input. Recheck upstream compatibility and the
 advisory by 2027-01-17.
+
+### Browser security headers
+
+Production HTML is minified by Eleventy before the CSP check. Inline JavaScript
+is not minified so its reviewed hashes remain stable. Remove the
+`netlify-plugin-minify-html` plugin installed in the Netlify UI: it changes
+scripts after the build and invalidates their CSP hashes. A Netlify post-build
+check validates the HTML again after other plugins have run.
+
+The candidate static-site CSP is report-only on all paths in `netlify.toml`;
+the previous enforced HTML policy remains in place during the trial. HSTS is
+configured for all static paths. The production build checks inline script
+hashes and frame and script sources against the candidate policy. If an intentional inline script changes,
+review its contents and update its SHA-256 hash in the policy; do not
+automatically approve hashes from untrusted content. Inline styles remain
+allowed for existing markup.
+
+Netlify custom headers do not cover Functions, Edge Functions, or proxied
+responses. The current functions return JSON, event streams, or plain text,
+not HTML; any future HTML response must set its own CSP. Confirm headers on
+the deployed home page, a clean article URL, a missing page, and HTTPS
+redirects. Test embeds and blocked inline scripts and framing in a browser
+before enforcing the candidate. Add `upgrade-insecure-requests` when enforcing;
+it has no effect in report-only mode. Inspect report-only violations in browser
+developer tools: no reporting endpoint is currently configured. Enforcing the
+candidate requires a separate change after this verification; remove the old
+enforced policy when the candidate is promoted.
+HSTS deliberately excludes subdomains and preload until their eligibility is
+verified; Netlify-generated redirects may require separate platform settings.
 
 ### Image optimization
 
