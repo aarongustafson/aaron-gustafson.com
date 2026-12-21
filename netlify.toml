@@ -14,6 +14,9 @@ package = "./plugins/webmention-cache"
 [[plugins]]
 package = "./plugins/share-cards-cache"
 
+[[plugins]]
+package = "./plugins/security-headers"
+
 #[[plugins]]
 #	package = "./plugins/persist-static-directory"
 
@@ -78,10 +81,12 @@ status = 404
 force = false
 
 [[headers]]
-for = "*"
+for = "/*"
 [headers.values]
 X-Content-Type-Options = "nosniff"
 Cache-Control = "public"
+Strict-Transport-Security = "max-age=31536000"
+Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'sha256-4HCZMxd7nCGl3YrrP7AwWh0IlT6esrRHCKC2yS3y5ow=' 'sha256-XL21dFJTuiZ4Limpy44R9YeB0meSrR2uOAKtA43Xvl0=' 'sha256-mpoIo21jhs5WGSJjv9cnK60Atc4fVIbyKk1pOu1FA8Y=' 'sha256-ec9W83fNyKc/kN+J3IwhMAe2rCHNK9PvOljrVufnCzU=' 'sha256-zp9e1vHwj3MUNqjFFUjG1oResyKvFeYqX9CD82agoS0=' 'sha256-NaJD0bAERdWz74P5Xf5wEzcdK3awraF16tu8XG1OdrM=' 'sha256-nQd8SDqxH4hoinYKrGmjiZaGEnqVTvnwCSXsnGbPUcs=' 'sha256-JsRb8gewyO78ZMbaS2ctkpR+IucO/FrwEEDxt81wRLI=' 'sha256-6ek2FzfuxQtKc+H6BFpy0NYUEUCAX5i0nSFvWOwSd4U=' 'sha256-Pn1qRGn9JJLHP72z04ydJl2bLwdWX8lSzmqBrthhHHE=' 'sha256-wXBjs82A7cq2/YH7We5J8+owTc0m394K7121LrLBZC0=' 'sha256-rrmR99jysmmVxqMSWlPtiazOmfSl6ensaY2/N0cYkfk=' https://archive.org https://blog.easy-designs.net https://gist.github.com/easy-designs/313562.js https://gist.github.com/aarongustafson/335632.js https://www.instagram.com https://platform.twitter.com https://cdn.carbonads.com https://cdn.jsdelivr.net/npm/a11y-dialog@7/dist/a11y-dialog.min.js https://webmention.io; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://api.websitecarbon.com https://res.cloudinary.com https://webmention.io; media-src 'self' https://learn.microsoft.com https://web.archive.org https://responsiveconf.com.s3.amazonaws.com; frame-src 'self' https://aarongustafson.github.io https://presentations.aaron-gustafson.com https://www.youtube-nocookie.com https://www.youtube.com https://codepen.io https://www.slideshare.net https://player.vimeo.com https://docs.google.com https://player.theplatform.com https://channel9.msdn.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 [[headers]]
 for = "/*.svgz"
 [headers.values]
@@ -89,13 +94,10 @@ Content-Encoding = "gzip"
 [[headers]]
 for = "/*.html"
 [headers.values]
-Content-Security-Policy = "default-src *; script-src 'self' 'unsafe-inline' webmention.io platform.twitter.com syndication.twitter.com cdn.syndication.twimg.com *.vimeo.com *.vimeocdn.com *.codepen.io archive.org; style-src * 'unsafe-inline' *.vimeocdn.com; img-src * data: res.cloudinary.com syndication.twitter.com; connect-src 'self' *.imgur.com *.gravatar.com res.cloudinary.com webmention.io api.github.com *.twitter.com; child-src 'self' www.youtube.com *.twitter.com *.vimeo.com *.vimeocdn.com codepen.io *.slideshare.net *.msdn.com; upgrade-insecure-requests; block-all-mixed-content; frame-src 'self' *.aaron-gustafson.com *.noti.st codepen.io platform.twitter.com www.youtube-nocookie.com *.youtube.com *.slideshare.net *.vimeo.com; report-to default"
-Report-To = "{'group':'default','max_age':31536000,'endpoints':[{'url':'https://aarongustafson.report-uri.com/a/d/g'}],'include_subdomains':true}"
-Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+Content-Security-Policy = "default-src *; script-src 'self' 'unsafe-inline' webmention.io platform.twitter.com syndication.twitter.com cdn.syndication.twimg.com *.vimeo.com *.vimeocdn.com *.codepen.io archive.org; style-src * 'unsafe-inline' *.vimeocdn.com; img-src * data: res.cloudinary.com syndication.twitter.com; connect-src 'self' *.imgur.com *.gravatar.com res.cloudinary.com webmention.io api.github.com *.twitter.com; child-src 'self' www.youtube.com *.twitter.com *.vimeo.com *.vimeocdn.com codepen.io *.slideshare.net *.msdn.com; upgrade-insecure-requests; block-all-mixed-content; frame-src 'self' *.aaron-gustafson.com *.noti.st codepen.io platform.twitter.com www.youtube-nocookie.com *.youtube.com *.slideshare.net *.vimeo.com"
 Timing-Allow-Origin = "*"
 Upgrade-Insecure-Requests = "1"
 X-UA-Compatible = "ie=edge,chrome=1"
-X-XSS-Protection = "1; mode=block"
 Link = [
 	"</c/default.min.css>;as=style;rel=preload",
 	"</c/advanced.min.css>;as=style;rel=preload",
