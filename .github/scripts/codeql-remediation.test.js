@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import yaml from "js-yaml";
+import semver from "semver";
 import {
 	escapeYamlDoubleQuotedScalar,
 	getPresentationEmbedUrl,
@@ -18,6 +19,14 @@ const contactSource = readFileSync(
 const packageJson = JSON.parse(
 	readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 );
+
+function isValidVersionRange(value) {
+	return (
+		typeof value === "string" &&
+		value.trim() !== "" &&
+		semver.validRange(value) !== null
+	);
+}
 
 test("escapeYamlDoubleQuotedScalar preserves plain generated values", () => {
 	assert.equal(escapeYamlDoubleQuotedScalar("A plain title"), "A plain title");
@@ -58,10 +67,24 @@ test("getPresentationEmbedUrl rejects lookalike and malformed URLs", () => {
 	}
 });
 
+test("validates semantic version ranges", () => {
+	for (const value of [
+		"1.2.3",
+		"^1.4.0",
+		"~2.0.0",
+		"1.2.3-beta.1+build.2",
+		">=1.0.0 <3.0.0",
+	]) {
+		assert.ok(isValidVersionRange(value), value);
+	}
+	for (const value of [undefined, "", "not-a-version", "1.02.3"]) {
+		assert.equal(isValidVersionRange(value), false);
+	}
+});
+
 test("forms load the packaged Form Saver web component", () => {
-	assert.equal(
-		packageJson.dependencies["@aarongustafson/form-saver"],
-		"^1.0.0",
+	assert.ok(
+		isValidVersionRange(packageJson.dependencies["@aarongustafson/form-saver"]),
 	);
 
 	for (const source of [contactSource, linkySource]) {

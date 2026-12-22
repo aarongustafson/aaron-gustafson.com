@@ -70,7 +70,7 @@
 		"@11ty/eleventy-plugin-syntaxhighlight": "^5.0.1",
 		"@aarongustafson/eleventy-plugin-share-card": "^1.0.5",
 		"@aarongustafson/form-multi-switch": "^1.1.0",
-		"@aarongustafson/form-saver": "^1.0.0",
+		"@aarongustafson/form-saver": "^1.4.0",
 		"@aarongustafson/img-alt-overlay": "^1.0.0",
 		"@aarongustafson/list-filter": "^1.0.0",
 		"@aarongustafson/print-link-list": "^1.1.0",
@@ -125,6 +125,7 @@
 		"plop": "^4.0.1",
 		"prettier": "^3.7.4",
 		"prettier-plugin-toml": "^2.0.6",
+		"semver": "7.8.6",
 		"sequoia-cli": "^0.5.8"
 	},
 	"overrides": {
