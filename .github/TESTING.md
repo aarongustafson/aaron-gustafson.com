@@ -1,5 +1,11 @@
 # Testing & Development Guide
 
+## Development server smoke test
+
+Run `npm run test:dev` to start the real development command in an isolated
+temporary copy, check that Eleventy serves a page, and verify that Gulp
+rebuilds JavaScript after a source edit. CI runs this separately from `npm test`.
+
 ## 🧪 Test Modes Available
 
 ### 1. **Local Testing** (Recommended for Development)

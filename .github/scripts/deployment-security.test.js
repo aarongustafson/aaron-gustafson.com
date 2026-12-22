@@ -16,6 +16,7 @@ test("the required build check runs on pull requests and merge queues without wr
 		"npm ci",
 		"npm test",
 		"npm run clean && npm run build",
+		"npm run test:dev",
 	]);
 	const build = job.steps.find(
 		(step) => step.run === "npm run clean && npm run build",
