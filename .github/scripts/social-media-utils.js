@@ -237,16 +237,12 @@ class CacheManager {
 	}
 
 	async ensureCacheDir() {
-		try {
-			await fs.mkdir(this.cacheDir, { recursive: true });
-		} catch (error) {
-			// Directory already exists or other error
-		}
+		await fs.mkdir(this.cacheDir, { recursive: true });
 	}
 
 	async getSyndicationStatus() {
+		await this.ensureCacheDir();
 		try {
-			await this.ensureCacheDir();
 			const data = await fs.readFile(this.cacheFile, "utf8");
 			return JSON.parse(data);
 		} catch (error) {
