@@ -77,10 +77,13 @@ Do not use a standing bypass for automation or routine publishing.
 
 ## Webmention cache refresh
 
-The **Refresh webmentions** workflow runs once when a PR targeting `main` is
-opened. For branches in this repository, it checks out only the PR's trusted
-base commit, fetches and processes webmentions, then commits only the three
-webmention cache files to the PR branch. A GitHub App token is necessary so
+When a PR targeting `main` is opened, the unprivileged **Request webmention
+refresh** workflow signals **Refresh webmentions**. The latter runs trusted
+default-branch code, verifies the live PR still targets `main` from the same
+repository and has the requesting run's exact head, then fetches and processes
+webmentions and commits only the three webmention cache files to that branch.
+It does not execute PR code or consume artifacts from the requesting run.
+A GitHub App token is necessary so
 the new commit triggers the required build check. The original check may run
 before the refresh; merge only after the check for the latest commit succeeds.
 
@@ -91,7 +94,9 @@ repository with Contents read/write permission. Keep the app and credentials
 out of branch-protection bypass lists. The workflow fails if refresh or
 credentials fail, or if the PR branch changes during refresh; it does not
 force-push. Since it runs only on opening, resolve failures manually or open a
-new PR. Fork PRs are intentionally skipped: refresh the cache in a separate
+new PR. The trusted workflow must exist on `main` before a request can trigger
+it. Existing PRs are not automatically refreshed by deploying the workflow.
+Fork PRs are intentionally skipped: refresh the cache in a separate
 trusted PR and merge it first, then update the fork PR branch.
 
 Netlify preserves the checked-out webmention files when restoring `_cache`

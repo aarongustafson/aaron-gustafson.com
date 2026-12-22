@@ -1,23 +1,33 @@
 name: Refresh webmentions
 
 on:
-  pull_request_target:
-    types: [opened]
-    branches: [main]
+  workflow_run:
+    workflows: [Request webmention refresh]
+    types: [completed]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   refresh:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref != 'main'
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/request-webmention-refresh.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout trusted base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Validate pull request
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/webmention-refresh-target.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
@@ -40,9 +50,9 @@ jobs:
       - name: Commit only cache files
         env:
           APP_TOKEN: ${{ steps.app.outputs.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ steps.target.outputs.head_sha }}
+          HEAD_REF: ${{ steps.target.outputs.head_ref }}
+          PR_NUMBER: ${{ steps.target.outputs.pr_number }}
           GIT_INDEX_FILE: ${{ runner.temp }}/webmention-index
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
