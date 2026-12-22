@@ -1,156 +1,39 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
-import { once } from "node:events";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import yaml from "js-yaml";
 import { restoreCache } from "../../plugins/webmention-cache/index.js";
-import { getPullRequestNumber, validatePullRequest } from "./webmention-refresh-target.js";
 
 process.env.WEBMENTION_IO_TOKEN = "test-token";
 const { refreshWebmentions: refresh, fetchWebmentions, mergeWebmentions } = await import(
 	"../../_11ty/webmentions-cache.js"
 );
 
-test("refresh request is unprivileged and trusted workflow never checks out PR code", () => {
-	const request = yaml.load(
-		fs.readFileSync(".github/workflows/request-webmention-refresh.yml", "utf8"),
-	);
-	assert.deepEqual(request.on, {
-		pull_request: { types: ["opened"], branches: ["main"] },
-	});
-	assert.deepEqual(request.permissions, {});
-	assert.match(request.jobs.request.if, /head\.repo\.full_name == github\.repository/);
-	assert.equal(request.jobs.request.steps.length, 1);
-	assert.equal(request.jobs.request.steps[0].run, 'echo "Requesting a trusted webmention refresh."');
+test("daily refresh uses trusted main and a serialized, narrowly scoped workflow", () => {
 	const workflow = yaml.load(
 		fs.readFileSync(".github/workflows/refresh-webmentions.yml", "utf8"),
 	);
 	assert.deepEqual(workflow.on, {
-		workflow_run: { workflows: ["Request webmention refresh"], types: ["completed"] },
+		schedule: [{ cron: "17 7 * * *" }],
+		workflow_dispatch: null,
 	});
-	assert.deepEqual(workflow.permissions, { contents: "read", "pull-requests": "read" });
+	assert.deepEqual(workflow.permissions, { contents: "write", "pull-requests": "write" });
+	assert.equal(workflow.concurrency.group, "webmention-refresh");
+	assert.equal(workflow.concurrency["cancel-in-progress"], false);
 	const job = workflow.jobs.refresh;
-	assert.match(job.if, /head_repository\.full_name == github\.repository/);
-	assert.match(job.if, /workflow_run\.event == 'pull_request'/);
-	assert.match(job.if, /workflow_run\.conclusion == 'success'/);
-	const checkout = job.steps.find((step) => step.name === "Checkout trusted base");
-	assert.equal(checkout.with.ref, "${{ github.sha }}");
+	assert.equal(job.if, "github.ref == 'refs/heads/main'");
+	const checkout = job.steps.find((step) => step.name === "Checkout trusted main");
+	assert.equal(checkout.with["fetch-depth"], 0);
 	assert.equal(checkout.with["persist-credentials"], false);
 	assert.equal(job.steps.filter((step) => step.uses?.includes("actions/checkout@")).length, 1);
-	assert.ok(job.steps.findIndex((step) => step.name === "Validate pull request") <
+	assert.ok(job.steps.findIndex((step) => step.name === "Restore pending cache") <
 		job.steps.findIndex((step) => step.name === "Fetch and process webmentions"));
 	assert.ok(job.steps.some((step) => step.run === "npm ci --ignore-scripts"));
-	const commit = job.steps.find((step) => step.name === "Commit only cache files");
-	assert.equal(commit.env.HEAD_SHA, "${{ steps.target.outputs.head_sha }}");
-	assert.equal(commit.env.HEAD_REF, "${{ steps.target.outputs.head_ref }}");
-	assert.equal(commit.env.PR_NUMBER, "${{ steps.target.outputs.pr_number }}");
-	assert.match(commit.run, /git read-tree "\$HEAD_SHA"/);
-	assert.match(commit.run, /git rev-parse FETCH_HEAD/);
-	assert.match(commit.run, /git commit-tree "\$tree" -p "\$HEAD_SHA"/);
-	assert.doesNotMatch(commit.run, /git .*push.*--force/);
-	assert.match(commit.run, /_cache\/webmentions\.json _cache\/webmentions_processed\.json _cache\/webmentions_processed\.gz/);
-});
-
-test("refresh validates the live PR and rejects stale or untrusted requests", () => {
-	const repository = "owner/repo";
-	const run = {
-		event: "pull_request",
-		conclusion: "success",
-		path: ".github/workflows/request-webmention-refresh.yml",
-		head_repository: { full_name: repository },
-		head_branch: "feature",
-		head_sha: "a".repeat(40),
-		pull_requests: [{ number: 42 }],
-	};
-	const pull = {
-		number: 42,
-		state: "open",
-		base: { ref: "main", repo: { full_name: repository } },
-		head: { ref: "feature", sha: run.head_sha, repo: { full_name: repository } },
-	};
-	assert.deepEqual(validatePullRequest(run, pull, repository), {
-		number: 42, headRef: "feature", headSha: run.head_sha,
-	});
-	for (const change of [
-		{ event: "push" },
-		{ conclusion: "failure" },
-		{ path: ".github/workflows/other.yml" },
-		{ head_repository: { full_name: "fork/repo" } },
-		{ pull_requests: [] },
-		{ pull_requests: [{ number: 42 }, { number: 43 }] },
-	]) {
-		assert.throws(() => getPullRequestNumber({ ...run, ...change }, repository));
-	}
-	for (const change of [
-		{ state: "closed" },
-		{ number: 43 },
-		{ base: { ref: "other", repo: { full_name: repository } } },
-		{ head: { ...pull.head, sha: "b".repeat(40) } },
-		{ head: { ...pull.head, ref: "different" } },
-		{ head: { ...pull.head, repo: { full_name: "fork/repo" } } },
-	]) {
-		assert.throws(() => validatePullRequest(run, { ...pull, ...change }, repository));
-	}
-	const invalidRefRun = { ...run, head_branch: "bad\nref" };
-	const invalidRefPull = { ...pull, head: { ...pull.head, ref: "bad\nref" } };
-	assert.throws(() => validatePullRequest(invalidRefRun, invalidRefPull, repository));
-});
-
-test("refresh target reads live PR metadata before writing workflow outputs", async (t) => {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), "webmention-target-"));
-	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const sha = "a".repeat(40);
-	const repository = "owner/repo";
-	const run = {
-		event: "pull_request",
-		conclusion: "success",
-		path: ".github/workflows/request-webmention-refresh.yml",
-		head_repository: { full_name: repository },
-		head_branch: "feature",
-		head_sha: sha,
-		pull_requests: [{ number: 42 }],
-	};
-	const pull = {
-		number: 42,
-		state: "open",
-		base: { ref: "main", repo: { full_name: repository } },
-		head: { ref: "feature", sha, repo: { full_name: repository } },
-	};
-	const requests = [];
-	const server = http.createServer((request, response) => {
-		requests.push({ url: request.url, authorization: request.headers.authorization });
-		response.writeHead(200, { "content-type": "application/json" });
-		response.end(JSON.stringify(pull));
-	});
-	server.listen(0, "127.0.0.1");
-	await once(server, "listening");
-	t.after(() => server.close());
-	const eventPath = path.join(root, "event.json");
-	const outputPath = path.join(root, "output");
-	fs.writeFileSync(eventPath, JSON.stringify({ workflow_run: run }));
-	const child = spawn(process.execPath, [".github/scripts/webmention-refresh-target.js"], {
-		env: {
-			...process.env,
-			GITHUB_EVENT_PATH: eventPath,
-			GITHUB_OUTPUT: outputPath,
-			GITHUB_REPOSITORY: repository,
-			GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
-			GH_TOKEN: "test-token",
-		},
-		stdio: ["ignore", "pipe", "pipe"],
-	});
-	const [code] = await once(child, "close");
-	assert.equal(code, 0);
-	assert.deepEqual(requests, [{
-		url: "/repos/owner/repo/pulls/42",
-		authorization: "Bearer test-token",
-	}]);
-	assert.equal(fs.readFileSync(outputPath, "utf8"), `pr_number=42\nhead_ref=feature\nhead_sha=${sha}\n`);
+	assert.ok(job.steps.some((step) => step.run === "bash .github/scripts/webmention-pr.sh publish"));
 });
 
 test("refresh merges updated IDs and saves a consistent cache", async (t) => {
@@ -287,16 +170,28 @@ test("Netlify restore keeps checked-out webmention files and removes stale compr
 	assert.equal(fs.readFileSync(path.join(root, "other-cache"), "utf8"), "cached data");
 });
 
-test("cache commit preserves PR changes and rejects a moved branch", (t) => {
+function dailyPrFixture(t) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "webmention-git-"));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const repo = path.join(root, "repo");
 	const remote = path.join(root, "remote.git");
+	const bin = path.join(root, "bin");
+	const prs = path.join(root, "prs.json");
+	const created = path.join(root, "created");
+	const script = path.resolve(".github/scripts/webmention-pr.sh");
 	fs.mkdirSync(repo);
+	fs.mkdirSync(bin);
+	fs.writeFileSync(prs, "[]");
+	fs.writeFileSync(path.join(bin, "gh"), `#!/bin/sh
+if [ "$1 $2" = "pr list" ]; then cat "$GH_PRS_FIXTURE"; exit 0; fi
+if [ "$1 $2" = "pr view" ]; then jq '.[0] + {state: (.[0].state // "OPEN")}' "$GH_PRS_FIXTURE"; exit 0; fi
+if [ "$1 $2" = "pr create" ]; then printf '%s\\n' "$@" > "$GH_CREATE_LOG"; exit 0; fi
+exit 1
+`, { mode: 0o755 });
 	const git = (args, cwd = repo) =>
 		execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 	git(["init", "--bare", remote], root);
-	git(["init", repo], root);
+	git(["init", "-b", "main", repo], root);
 	git(["config", "user.name", "Test"]);
 	git(["config", "user.email", "test@example.test"]);
 	git(["remote", "add", "origin", remote]);
@@ -307,34 +202,107 @@ test("cache commit preserves PR changes and rejects a moved branch", (t) => {
 	fs.writeFileSync(path.join(repo, "content"), "base");
 	git(["add", "."]);
 	git(["commit", "-m", "base"]);
-	const base = git(["rev-parse", "HEAD"]);
-	fs.writeFileSync(path.join(repo, "content"), "PR change");
-	git(["add", "content"]);
-	git(["commit", "-m", "PR"]);
-	const head = git(["rev-parse", "HEAD"]);
-	git(["push", "origin", `${head}:refs/heads/feature`]);
-	git(["--git-dir", remote, "update-ref", "refs/pull/42/head", head], root);
-	git(["reset", "--hard", base]);
-	for (const file of ["webmentions.json", "webmentions_processed.json", "webmentions_processed.gz"]) {
-		fs.writeFileSync(path.join(repo, "_cache", file), "fresh");
-	}
-	const workflow = yaml.load(fs.readFileSync(".github/workflows/refresh-webmentions.yml", "utf8"));
-	const command = workflow.jobs.refresh.steps.find((step) => step.name === "Commit only cache files").run;
+	git(["push", "origin", "main"]);
 	const env = {
 		...process.env,
-		APP_TOKEN: "test",
-		HEAD_SHA: head,
-		HEAD_REF: "feature",
-		PR_NUMBER: "42",
+		PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+		RUNNER_TEMP: root,
+		GITHUB_REPOSITORY: "owner/repo",
+		GITHUB_RUN_ID: "123",
+		GITHUB_RUN_ATTEMPT: "1",
+		GH_TOKEN: "test",
+		GH_PRS_FIXTURE: prs,
+		GH_CREATE_LOG: created,
 		GIT_INDEX_FILE: path.join(root, "index"),
 		GIT_AUTHOR_NAME: "Test",
 		GIT_AUTHOR_EMAIL: "test@example.test",
 		GIT_COMMITTER_NAME: "Test",
 		GIT_COMMITTER_EMAIL: "test@example.test",
 	};
-	execFileSync("bash", ["-c", command], { cwd: repo, env, stdio: "pipe" });
-	assert.equal(git(["--git-dir", remote, "show", "feature:content"], root), "PR change");
-	assert.equal(git(["--git-dir", remote, "show", "feature:_cache/webmentions.json"], root), "fresh");
-	fs.writeFileSync(path.join(repo, "_cache", "webmentions.json"), "newer");
-	assert.throws(() => execFileSync("bash", ["-c", command], { cwd: repo, env, stdio: "pipe" }));
+	const run = (phase) => execFileSync("bash", [script, phase], { cwd: repo, env, stdio: "pipe" });
+	const branch = "automation/webmentions-123-1";
+	const setPr = (head, overrides = {}) => fs.writeFileSync(prs, JSON.stringify([{
+		number: 42, headRefName: branch, headRefOid: head,
+		title: "Refresh webmentions [skip netlify]",
+		author: { login: "github-actions[bot]" }, isCrossRepository: false,
+		...overrides,
+	}]));
+	return { root, repo, remote, git, run, branch, setPr, prs, created };
+}
+
+test("daily refresh creates one skip-Netlify PR and updates its cache branch", (t) => {
+	const { repo, remote, git, run, branch, setPr, created } = dailyPrFixture(t);
+	run("prepare");
+	run("publish");
+	assert.equal(fs.existsSync(created), false);
+	fs.writeFileSync(path.join(repo, "_cache/webmentions.json"), "first");
+	fs.unlinkSync(path.join(repo, "_cache/webmentions_processed.gz"));
+	run("publish");
+	const first = git(["--git-dir", remote, "rev-parse", branch]);
+	assert.equal(git(["--git-dir", remote, "show", `${branch}:_cache/webmentions.json`]), "first");
+	assert.match(git(["--git-dir", remote, "log", "-1", "--format=%s", branch]), /\[skip netlify\]/);
+	assert.match(fs.readFileSync(created, "utf8"), /Refresh webmentions \[skip netlify\]/);
+	fs.unlinkSync(created);
+
+	setPr(first);
+	fs.writeFileSync(path.join(repo, "content"), "new main content");
+	git(["add", "content"]);
+	git(["commit", "-m", "new main"]);
+	git(["push", "origin", "main"]);
+	run("prepare");
+	assert.equal(fs.readFileSync(path.join(repo, "_cache/webmentions.json"), "utf8"), "first");
+	assert.equal(fs.existsSync(path.join(repo, "_cache/webmentions_processed.gz")), false);
+	fs.writeFileSync(path.join(repo, "_cache/webmentions.json"), "second");
+	run("publish");
+	assert.equal(git(["--git-dir", remote, "show", `${branch}:_cache/webmentions.json`]), "second");
+	assert.equal(git(["--git-dir", remote, "show", `${branch}:content`]), "new main content");
+	assert.equal(git(["--git-dir", remote, "rev-parse", `${branch}^1`]), first);
+	assert.equal(fs.existsSync(created), false);
+});
+
+test("daily refresh refuses stale heads, closed PRs and conflicting main cache", (t) => {
+	const { repo, remote, git, run, branch, setPr, prs } = dailyPrFixture(t);
+	run("prepare");
+	fs.writeFileSync(path.join(repo, "_cache/webmentions.json"), "first");
+	run("publish");
+	const first = git(["--git-dir", remote, "rev-parse", branch]);
+	setPr(first);
+	run("prepare");
+	git(["--git-dir", remote, "update-ref", `refs/heads/${branch}`, git(["rev-parse", "HEAD"])]);
+	assert.throws(() => run("publish"), /PR branch changed during refresh/);
+	git(["--git-dir", remote, "update-ref", `refs/heads/${branch}`, first]);
+	setPr(first, { state: "CLOSED" });
+	assert.throws(() => run("publish"), /PR was closed or changed/);
+	setPr(first);
+
+	fs.writeFileSync(path.join(repo, "_cache/webmentions.json"), "changed on main");
+	git(["add", "_cache/webmentions.json"]);
+	git(["commit", "-m", "change main cache"]);
+	git(["push", "origin", "main"]);
+	assert.throws(() => run("prepare"), /main changed the webmention cache/);
+
+	setPr(first, { isCrossRepository: true });
+	assert.throws(() => run("prepare"), /must originate in this repository/);
+	setPr(first, { title: "Refresh webmentions" });
+	assert.throws(() => run("prepare"), /title is missing/);
+	fs.writeFileSync(prs, JSON.stringify([{ number: 42 }, { number: 43 }]));
+	assert.throws(() => run("prepare"), /multiple open automation PRs/);
+});
+
+test("daily refresh refuses an automation branch with unrelated changes", (t) => {
+	const { root, repo, remote, git, run, branch, setPr } = dailyPrFixture(t);
+	run("prepare");
+	fs.writeFileSync(path.join(repo, "_cache/webmentions.json"), "first");
+	run("publish");
+	const other = path.join(root, "contributor");
+	git(["clone", remote, other], root);
+	git(["checkout", "-b", branch, `origin/${branch}`], other);
+	git(["config", "user.name", "Test"], other);
+	git(["config", "user.email", "test@example.test"], other);
+	fs.writeFileSync(path.join(other, "content"), "unrelated");
+	git(["add", "content"], other);
+	git(["commit", "-m", "unrelated"], other);
+	git(["push", "origin", branch], other);
+	setPr(git(["rev-parse", "HEAD"], other));
+	assert.throws(() => run("prepare"), /contains non-cache changes/);
 });

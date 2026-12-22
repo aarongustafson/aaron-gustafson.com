@@ -1,38 +1,37 @@
 name: Refresh webmentions
 
 on:
-  workflow_run:
-    workflows: [Request webmention refresh]
-    types: [completed]
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: webmention-refresh
+  cancel-in-progress: false
 
 jobs:
   refresh:
-    if: >-
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.path == '.github/workflows/request-webmention-refresh.yml' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout trusted base
+      - name: Checkout trusted main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
-      - name: Validate pull request
-        id: target
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/webmention-refresh-target.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Restore pending cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/webmention-pr.sh prepare
       - name: Fetch and process webmentions
         env:
           NODE_ENV: production
@@ -40,43 +39,12 @@ jobs:
           WEBMENTION_IO_TOKEN: ${{ secrets.WEBMENTION_IO_TOKEN }}
         run: |
           node --input-type=module -e 'const { default: refresh } = await import("./src/_data/webmentions.js"); await refresh();'
-      - name: Create app token
-        id: app
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
-        with:
-          app-id: ${{ secrets.WEBMENTION_APP_ID }}
-          private-key: ${{ secrets.WEBMENTION_APP_PRIVATE_KEY }}
-          permission-contents: write
-      - name: Commit only cache files
+      - name: Open or update cache pull request
         env:
-          APP_TOKEN: ${{ steps.app.outputs.token }}
-          HEAD_SHA: ${{ steps.target.outputs.head_sha }}
-          HEAD_REF: ${{ steps.target.outputs.head_ref }}
-          PR_NUMBER: ${{ steps.target.outputs.pr_number }}
+          GH_TOKEN: ${{ github.token }}
           GIT_INDEX_FILE: ${{ runner.temp }}/webmention-index
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: |
-          set -eu
-          git check-ref-format "refs/heads/$HEAD_REF"
-          git fetch --no-tags --depth=1 origin "refs/pull/$PR_NUMBER/head"
-          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
-          git read-tree "$HEAD_SHA"
-          for file in _cache/webmentions.json _cache/webmentions_processed.json _cache/webmentions_processed.gz; do
-            if test -f "$file"; then
-              blob=$(git hash-object -w -- "$file")
-              git update-index --add --cacheinfo "100644,$blob,$file"
-            else
-              git update-index --force-remove -- "$file"
-            fi
-          done
-          if git diff --cached --quiet "$HEAD_SHA" --; then
-            echo "Webmention cache is already current."
-            exit 0
-          fi
-          tree=$(git write-tree)
-          commit=$(printf '%s\n' "Refresh webmention cache" | git commit-tree "$tree" -p "$HEAD_SHA")
-          auth=$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 -w 0)
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin "$commit:refs/heads/$HEAD_REF"
+        run: bash .github/scripts/webmention-pr.sh publish
