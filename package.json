@@ -81,7 +81,7 @@
 		"@fontsource/source-serif-pro": "^5.2.5",
 		"@manustays/eleventy-plugin-codepen-iframe": "^2.0.1",
 		"@octokit/rest": "^22.0.1",
-		"concurrently": "^9.2.5",
+		"concurrently": "^10.1.0",
 		"dompurify": "^3.5.1",
 		"dotenv": "^16.6.1",
 		"eleventy-plugin-embed-everything": "^1.21.0",
