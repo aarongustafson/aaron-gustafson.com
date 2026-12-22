@@ -49,6 +49,11 @@ node .github/scripts/syndicate-links.js
 - ❌ No IFTTT webhook triggers
 - ❌ The syndication cache is **not** updated (so you can re-test)
 
+**Exception:** On a manual GitHub Actions run, setting **Bootstrap cache before**
+seeds the cache before test mode runs. That cache is saved even if **Run in test
+mode** is enabled. Use this option only when you intend to mark older items as
+already syndicated; enable **Bootstrap cache only** to seed without posting.
+
 ## 🚀 Production Deployment Steps
 
 ### Phase 1: Test Everything
