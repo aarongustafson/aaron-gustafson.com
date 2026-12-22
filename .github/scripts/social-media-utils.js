@@ -250,7 +250,8 @@ class CacheManager {
 			const data = await fs.readFile(this.cacheFile, "utf8");
 			return JSON.parse(data);
 		} catch (error) {
-			// If no cache exists, initialize with empty status
+			// Treating an unreadable cache as empty would re-send published items
+			if (error.code !== "ENOENT") throw error;
 			return {
 				posts: {},
 				links: {},

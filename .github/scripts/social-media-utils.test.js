@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 
 import { SocialMediaAPI } from "./social-media-utils.js";
 
@@ -172,4 +175,19 @@ test("duplicate detection recognises a typed error message", () => {
 		),
 		true,
 	);
+});
+
+test("syndication cache is empty only when missing, not when corrupt", async () => {
+	const dir = await mkdtemp(path.join(os.tmpdir(), "syndication-cache-"));
+	try {
+		const { cache } = new SocialMediaAPI(true);
+		cache.cacheFile = path.join(dir, "syndication-status.json");
+
+		assert.deepEqual((await cache.getSyndicationStatus()).posts, {});
+
+		await writeFile(cache.cacheFile, '{"posts":');
+		await assert.rejects(cache.getSyndicationStatus(), SyntaxError);
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
 });
