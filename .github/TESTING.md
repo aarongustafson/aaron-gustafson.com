@@ -6,7 +6,7 @@
 
 ```bash
 # Install dependencies first
-npm install
+npm ci
 
 # Run local test (no API calls made)
 ./.github/scripts/test-syndication.sh
@@ -47,33 +47,12 @@ node .github/scripts/syndicate-links.js
 - ❌ No actual API calls to social platforms
 - ❌ No posts to LinkedIn, Mastodon, Buffer, Pinterest
 - ❌ No IFTTT webhook triggers
-- ❌ Cache timestamps are **not** updated (so you can re-test)
+- ❌ The syndication cache is **not** updated (so you can re-test)
 
-## 📋 Test Output Example
-
-```
-🧪 Running in TEST MODE - no actual posts will be made
-📡 Fetching posts from: https://www.aaron-gustafson.com/feeds/latest-posts.json
-📝 Found 1 new post(s) to syndicate
-📝 Processing post: My Latest Blog Post
-📊 Posting to LinkedIn (Personal)...
-🧪 TEST: LinkedIn post data: {
-  "author": "urn:li:person:me",
-  "specificContent": {
-    "com.linkedin.ugc.ShareContent": {
-      "shareCommentary": {
-        "text": "My Latest Blog Post\n\nThis is the cleaned content..."
-      }
-    }
-  }
-}
-✅ LinkedIn Personal post successful
-🐘 Posting to Mastodon...
-🧪 TEST: Mastodon post data: {
-  "status": "Check out my latest post! https://aaron-gustafson.com/post/123",
-  "visibility": "public"
-}
-```
+**Exception:** On a manual GitHub Actions run, setting **Bootstrap cache before**
+seeds the cache before test mode runs. That cache is saved even if **Run in test
+mode** is enabled. Use this option only when you intend to mark older items as
+already syndicated; enable **Bootstrap cache only** to seed without posting.
 
 ## 🚀 Production Deployment Steps
 
@@ -93,16 +72,14 @@ node .github/scripts/syndicate-links.js
 
 ```bash
 # Add these secrets in GitHub repo settings:
-LINKEDIN_ACCESS_TOKEN
+IFTTT_KEY
 MASTODON_ACCESS_TOKEN
 MASTODON_SERVER_URL
 BUFFER_ACCESS_TOKEN
+BUFFER_ORGANIZATION_ID
 BUFFER_TWITTER_PROFILE_ID
 BUFFER_BLUESKY_PROFILE_ID
-PINTEREST_ACCESS_TOKEN
-PINTEREST_BOARD_ID
 SCREENSHOT_API_KEY (optional)
-IFTTT_WEBHOOK_KEY (optional fallback)
 ```
 
 ### Phase 3: Live Testing
@@ -113,21 +90,16 @@ IFTTT_WEBHOOK_KEY (optional fallback)
 # 3. Verify one new post/link gets syndicated correctly
 ```
 
-### Phase 4: Enable Webhook
+### Phase 4: Deployment Trigger
 
-```bash
-# 1. Add GITHUB_ACCESS_TOKEN to Netlify environment
-# 2. Configure Netlify deploy notification
-# 3. Test with a new blog post
-```
+A production Netlify deploy triggers the workflow. Follow the
+[deployment security runbook](DEPLOYMENT_SECURITY.md) to configure it.
 
 ## 🐛 Debugging & Monitoring
 
 ### Local Debugging
 
 ```bash
-# Enable detailed logging
-export DEBUG=true
 export TEST_MODE=true
 node .github/scripts/syndicate-posts.js
 ```
@@ -142,10 +114,11 @@ node .github/scripts/syndicate-posts.js
 
 ```bash
 # View current cache
-cat .github/cache/last-syndicated.json
+cat .github/cache/syndication-status.json
 
-# Reset cache (will re-process all content)
-rm -f .github/cache/last-syndicated.json
+# Reset the local cache. A live run afterwards can re-post items
+# published on or after 2026-04-21
+rm -f .github/cache/syndication-status.json
 ```
 
 ## 🔧 Development Tips
@@ -178,7 +151,7 @@ console.log(ContentProcessor.processContentForLinkedIn(html));
 
 ## ⚠️ Important Notes
 
-1. **Test mode preserves cache state** - timestamps won't update, so you can run tests multiple times
-2. **Live mode updates cache** - once you run without test mode, cache timestamps advance
+1. **Test mode preserves cache state** - the cache won't change, so you can run tests multiple times
+2. **Live mode updates cache** - once you run without test mode, items are recorded as syndicated
 3. **Screenshot API** - May still make calls in test mode if you want to verify URLs work
 4. **Rate limiting** - Test mode helps avoid hitting API rate limits during development

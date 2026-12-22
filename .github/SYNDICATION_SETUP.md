@@ -59,7 +59,7 @@ The workflow syndicates content to the following platforms:
 - ✅ Twitter (via Buffer API)
 - ✅ Bluesky (via Buffer API)
 
-**Important**: The workflow syndicates items that are not yet fully processed in the syndication cache (not just items published today). During cache bootstrap, items published before `2026-04-20` are automatically marked as completed baseline entries so syndication proceeds forward from that date.
+**Important**: The workflow syndicates items that are not yet fully processed in the syndication cache (not just items published today). During cache bootstrap, items published before `2026-04-21` (UTC) are automatically marked as completed baseline entries so syndication proceeds forward from that date.
 
 ## API Setup Instructions
 
@@ -166,9 +166,9 @@ review other triggers, and verify preview isolation.
 ### Manual Testing
 
 ```bash
-# Test from repository root
-node .github/scripts/syndicate-posts.js
-node .github/scripts/syndicate-links.js
+# Run from the repository root. Without --test, these post for real
+node .github/scripts/syndicate-posts.js --test
+node .github/scripts/syndicate-links.js --test
 ```
 
 ### GitHub Actions Manual Trigger
@@ -177,6 +177,7 @@ node .github/scripts/syndicate-links.js
 2. Select “Syndicate Content to Social Media” workflow
 3. Click “Run workflow”
 4. Choose content type (posts/links/both)
+5. Enable “Run in test mode” unless you intend to publish
 
 ## Monitoring
 
@@ -186,14 +187,14 @@ The workflow will:
 - ❌ Report errors to GitHub Actions logs
 - 🔄 Use IFTTT as fallback for failed API calls
 - 💾 Cache processed items to prevent duplicates
-- ⏰ Run daily backup check at 11am UTC
+- ⏰ Run a scheduled check on weekdays at 18:30 UTC
 - 📅 Syndicate items not yet fully processed in cache (prevents duplicate re-posting while still catching missed items)
-- 🧱 Bootstrap pre-`2026-04-20` items as completed baseline entries
+- 🧱 Bootstrap pre-`2026-04-21` items as completed baseline entries
 
 ## Migration from Zapier
 
 1. ✅ Set up all API credentials as GitHub secrets
-2. ✅ Configure Netlify webhook to GitHub
+2. ✅ Set up the [Netlify deployment trigger](#netlify-deployment-trigger)
 3. ✅ Test the workflow manually
 4. ✅ Monitor first few automated runs
 5. ✅ Disable Zapier workflows once confident
