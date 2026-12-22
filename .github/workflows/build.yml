@@ -27,3 +27,4 @@ jobs:
         env:
           DISABLE_IMAGE_OPTIMIZATION: "1"
           WEBMENTION_DISABLE_FETCH: "true"
+      - run: npm run test:dev

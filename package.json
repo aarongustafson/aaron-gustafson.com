@@ -6,6 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"test": "node --test \".github/scripts/*.test.js\"",
+		"test:dev": "node --test .github/scripts/dev-server.smoke.js",
 		"start": "gulp && concurrently 'gulp watch' 'SKIP_SHARE_CARDS=true NODE_OPTIONS=\"--max-old-space-size=6144\" npx @11ty/eleventy --incremental --serve --quiet'",
 		"start:cards": "gulp && concurrently 'gulp watch' 'NODE_OPTIONS=\"--max-old-space-size=6144\" npx @11ty/eleventy --incremental --serve --quiet'",
 		"netlify:dev": "npx netlify dev",
