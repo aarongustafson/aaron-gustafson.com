@@ -15,14 +15,14 @@
     },
     {
       "area": "performance",
-      "checked_at": "2026-11-23",
-      "result": "No actionable perf work identified",
-      "follow_up": null
+      "checked_at": "2026-12-22",
+      "result": "Draft PR on repo-assist/perf-memoize-svg-contents: svgContents 1219ms to 24ms",
+      "follow_up": "imagesResponsiver (2.6s) is the largest remaining transform"
     },
     {
       "area": "tests",
       "checked_at": "2026-12-22",
-      "result": "npm test passes (181 tests, 1 skipped)",
+      "result": "npm test passes (184 tests, 1 skipped) on the svgContents branch",
       "follow_up": null
     },
     {
@@ -34,7 +34,7 @@
     {
       "area": "docs",
       "checked_at": "2026-12-22",
-      "result": "Draft PR on repo-assist/basics-syndication-docs fixes .github syndication guides",
+      "result": "Syndication guide fixes merged in PR #291",
       "follow_up": null
     },
     {
