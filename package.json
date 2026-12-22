@@ -106,7 +106,7 @@
 		"luxon": "^3.6.1",
 		"markdown-it-anchor": "^9.2.0",
 		"markdown-it-attrs": "^4.3.1",
-		"markdown-it-footnote": "^4.0.0",
+		"markdown-it-footnote": "^4.1.0",
 		"merge-stream": "^2.0.0",
 		"netlify-plugin-cache-folder": "0.0.8",
 		"netlify-plugin-github-dispatch": "github:aarongustafson/netlify-plugin-github-dispatch",
