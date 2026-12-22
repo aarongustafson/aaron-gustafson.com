@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import path from "node:path";
 import test from "node:test";
 import yaml from "js-yaml";
 
@@ -67,6 +69,38 @@ test("Netlify builds install from the lockfile and declare the webmentions plugi
 		lock.packages[""].dependencies["netlify-plugin-webmentions"],
 		manifest.dependencies["netlify-plugin-webmentions"],
 	);
+});
+
+test("concurrently 10 runs multiple commands with the upgraded CLI", () => {
+	const manifest = JSON.parse(read("package.json"));
+	const lock = JSON.parse(read("package-lock.json"));
+	const concurrently = lock.packages["node_modules/concurrently"];
+	const major = Number(concurrently.version.split(".")[0]);
+
+	assert.ok(major >= 10, `expected concurrently 10 or newer, got ${concurrently.version}`);
+	assert.equal(
+		manifest.dependencies.concurrently,
+		lock.packages[""].dependencies.concurrently,
+	);
+
+	const bin = path.resolve(
+		import.meta.dirname,
+		"../../node_modules/concurrently/dist/bin/index.js",
+	);
+	const result = spawnSync(
+		process.execPath,
+		[
+			bin,
+			"--kill-others-on-fail",
+			`${JSON.stringify(process.execPath)} -e "process.stdout.write('first')"`,
+			`${JSON.stringify(process.execPath)} -e "process.stdout.write('second')"`,
+		],
+		{ encoding: "utf8" },
+	);
+
+	assert.equal(result.status, 0, result.stderr || result.stdout);
+	assert.match(result.stdout, /first/);
+	assert.match(result.stdout, /second/);
 });
 
 test("dependency updates and CI cover the lockfile and Actions", () => {
