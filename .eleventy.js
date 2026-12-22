@@ -7,7 +7,6 @@ import embedCodePen from "@manustays/eleventy-plugin-codepen-iframe";
 import embedEverything from "eleventy-plugin-embed-everything";
 import imagesResponsiver from "eleventy-plugin-images-responsiver";
 import readingTime from "eleventy-plugin-reading-time";
-import svgContents from "eleventy-plugin-svg-contents";
 import { createGenerator } from "@aarongustafson/eleventy-plugin-share-card";
 import markdownIt from "markdown-it";
 import anchor from "markdown-it-anchor";
@@ -18,6 +17,7 @@ import { createHeroShareCardGenerator } from "./_11ty/hero-share-card.js";
 import { htmlBaseOptions } from "./_11ty/html-base.js";
 import { shareCardOptions } from "./_11ty/share-card-config.js";
 import staticPipeline from "./_11ty/static-pipeline.js";
+import svgContents from "./_11ty/svg-contents.js";
 import minifyHtml from "./_11ty/minify-html.js";
 const markdown_options = {
   html: true,
@@ -152,16 +152,7 @@ export default async (config) => {
   );
 
   // Plugins
-  // Load SVG plugin always (since templates depend on it) but optimize for production
-  config.addPlugin(
-    svgContents,
-    PRODUCTION
-      ? {
-        // Cache SVG processing to improve performance in production
-        cache: true,
-      }
-      : {},
-  );
+  config.addPlugin(svgContents);
   config.addPlugin(EleventyHtmlBasePlugin, htmlBaseOptions);
   config.addPlugin(embedEverything, {
     // Add more aggressive caching for better performance
