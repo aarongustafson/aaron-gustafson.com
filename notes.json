@@ -5,29 +5,8 @@
     "investigation_after": null
   },
   "issues": [],
-  "fixes": [
-    {
-      "issue": 266,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-266-security-policy",
-      "status": "open",
-      "updated_at": "2026-12-17",
-      "note": "Draft PR adds SECURITY.md; security.txt link left as follow-up"
-    }
-  ],
+  "fixes": [],
   "checks": [
-    {
-      "area": "tests",
-      "checked_at": "2026-10-21",
-      "result": "npm test passes (70/70); no obvious gaps",
-      "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-11-23",
-      "result": "Only major bumps and sass/uglify-es patch outdated; nothing worth a PR",
-      "follow_up": null
-    },
     {
       "area": "ci",
       "checked_at": "2026-10-25",
@@ -41,15 +20,27 @@
       "follow_up": null
     },
     {
+      "area": "tests",
+      "checked_at": "2026-12-22",
+      "result": "npm test passes (181 tests, 1 skipped)",
+      "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-22",
+      "result": "Audit roots: parse5, uuid, zod; commented on #267",
+      "follow_up": "parse5 fix only in 8.1.1; watch cheerio chains. Recheck Zod by 2027-01-17"
+    },
+    {
       "area": "docs",
-      "checked_at": "2026-11-23",
-      "result": "No actionable docs/QA/forward work identified this run",
+      "checked_at": "2026-12-22",
+      "result": "Draft PR on repo-assist/basics-syndication-docs fixes .github syndication guides",
       "follow_up": null
     },
     {
       "area": "code",
-      "checked_at": "2026-12-19",
-      "result": "No clearly beneficial low-risk improvements identified",
+      "checked_at": "2026-12-22",
+      "result": "Draft PR on repo-assist/improve-syndication-cache-errors: only ENOENT means empty cache",
       "follow_up": null
     }
   ],
