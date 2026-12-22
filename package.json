@@ -68,7 +68,7 @@
 		"@11ty/eleventy-plugin-rss": "^2.0.4",
 		"@11ty/eleventy-plugin-syntaxhighlight": "^5.0.1",
 		"@aarongustafson/eleventy-plugin-share-card": "^1.0.5",
-		"@aarongustafson/form-multi-switch": "^0.1.0",
+		"@aarongustafson/form-multi-switch": "^1.1.0",
 		"@aarongustafson/form-saver": "^1.0.0",
 		"@aarongustafson/img-alt-overlay": "^1.0.0",
 		"@aarongustafson/list-filter": "^1.0.0",
