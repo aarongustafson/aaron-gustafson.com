@@ -77,30 +77,30 @@ Do not use a standing bypass for automation or routine publishing.
 
 ## Webmention cache refresh
 
-The **Refresh webmentions** workflow runs once when a PR targeting `main` is
-opened. For branches in this repository, it checks out only the PR's trusted
-base commit, fetches and processes webmentions, then commits only the three
-webmention cache files to the PR branch. A GitHub App token is necessary so
-the new commit triggers the required build check. The original check may run
-before the refresh; merge only after the check for the latest commit succeeds.
+The **Refresh webmentions** workflow runs daily at 07:17 UTC and can also be
+started manually on `main`. Configure `WEBMENTION_IO_TOKEN` as a GitHub Actions
+secret; the separate Netlify variable is not available to GitHub Actions.
+Allow GitHub Actions to create pull requests in repository Actions settings.
 
-After this workflow is merged into `main`, configure these GitHub Actions
-secrets: `WEBMENTION_IO_TOKEN`, `WEBMENTION_APP_ID`, and
-`WEBMENTION_APP_PRIVATE_KEY`. Install a dedicated GitHub App limited to this
-repository with Contents read/write permission. Keep the app and credentials
-out of branch-protection bypass lists. The workflow fails if refresh or
-credentials fail, or if the PR branch changes during refresh; it does not
-force-push. Since it runs only on opening, resolve failures manually or open a
-new PR. Fork PRs are intentionally skipped: refresh the cache in a separate
-trusted PR and merge it first, then update the fork PR branch.
+The workflow executes only trusted `main` code. It creates a cache-only PR or
+updates the existing open automation PR, without force-pushing. It imports
+only the three webmention cache files from that branch, never its executable
+code. If multiple automation PRs exist, the branch contains unrelated changes,
+the branch moves, or `main` changes the same cache, the workflow fails rather
+than guessing; resolve the PR and retry.
+
+The PR title and commits include `[skip netlify]`. Preserve the marker in the
+merge commit if the production deploy should also be skipped; refreshed
+mentions will appear on the next non-skipped production deploy. GitHub may
+require an administrator to approve checks on PRs created or updated with
+`GITHUB_TOKEN`. Merge only after the required check for the latest commit
+succeeds. The workflow does not modify other PRs; update their branches after
+the cache PR is merged if they need the newest mentions.
 
 Netlify preserves the checked-out webmention files when restoring `_cache`
-and does not fetch new webmentions during builds. A PR opened while `main` has
-an older cache starts with that cache, then fetches fresh mentions. The
-`Build and test` job uses the PR's committed cache rather than replacing it
-with `main`'s copy. Confirm the app-triggered check and a production deploy
-before relying on this flow; Netlify credentials and deployed settings cannot
-be verified by repository code alone.
+and does not fetch new webmentions during builds. Verify the first scheduled
+or manually requested refresh, the resulting PR and checks, and a subsequent
+production deploy before relying on this flow.
 
 ## Verification
 
