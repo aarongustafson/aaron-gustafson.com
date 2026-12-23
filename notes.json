@@ -9,8 +9,8 @@
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-10-25",
-      "result": "Workflows use current action majors except prose-check (checkout/setup-node v4); low value",
+      "checked_at": "2026-12-23",
+      "result": "Build/audit on Node 22; prose-check now uses checkout and setup-node v7. Verify lockfile changes with npm 10",
       "follow_up": null
     },
     {
@@ -34,7 +34,7 @@
     {
       "area": "dependencies",
       "checked_at": "2026-12-23",
-      "result": "40 audit findings; new domutils advisories (fix 4.1.0+); commented on #267",
+      "result": "Draft PR on repo-assist/eng-deps-minor-2026-12-23: in-range updates, audit 40 to 37",
       "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
     },
     {
