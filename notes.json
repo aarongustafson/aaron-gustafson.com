@@ -14,33 +14,39 @@
       "follow_up": null
     },
     {
-      "area": "performance",
-      "checked_at": "2026-12-22",
-      "result": "Draft PR on repo-assist/perf-memoize-svg-contents: svgContents 1219ms to 24ms",
-      "follow_up": "imagesResponsiver (2.6s) is the largest remaining transform"
-    },
-    {
-      "area": "tests",
-      "checked_at": "2026-12-22",
-      "result": "npm test passes (184 tests, 1 skipped) on the svgContents branch",
-      "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-12-22",
-      "result": "Audit roots: parse5, uuid, zod; commented on #267",
-      "follow_up": "parse5 fix only in 8.1.1; watch cheerio chains. Recheck Zod by 2027-01-17"
-    },
-    {
       "area": "docs",
       "checked_at": "2026-12-22",
       "result": "Syndication guide fixes merged in PR #291",
       "follow_up": null
     },
     {
+      "area": "performance",
+      "checked_at": "2026-12-23",
+      "result": "Profiled build: html-minifier and images transform dominate; no safe worthwhile change. svgContents PR #304 merged",
+      "follow_up": null
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-23",
+      "result": "Draft PR on repo-assist/test-template-filters; npm test 192 pass, 1 skipped",
+      "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-23",
+      "result": "40 audit findings; new domutils advisories (fix 4.1.0+); commented on #267",
+      "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
+    },
+    {
+      "area": "qa",
+      "checked_at": "2026-12-23",
+      "result": "npm test passes; no docs change needed this run",
+      "follow_up": null
+    },
+    {
       "area": "code",
-      "checked_at": "2026-12-22",
-      "result": "Draft PR on repo-assist/improve-syndication-cache-errors: only ENOENT means empty cache",
+      "checked_at": "2026-12-23",
+      "result": "Syndication cache error fix merged in PR #290",
       "follow_up": null
     }
   ],
