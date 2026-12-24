@@ -8,12 +8,6 @@
   "fixes": [],
   "checks": [
     {
-      "area": "ci",
-      "checked_at": "2026-12-23",
-      "result": "Build/audit on Node 22; prose-check now uses checkout and setup-node v7. Verify lockfile changes with npm 10",
-      "follow_up": null
-    },
-    {
       "area": "docs",
       "checked_at": "2026-12-22",
       "result": "Syndication guide fixes merged in PR #291",
@@ -26,18 +20,6 @@
       "follow_up": null
     },
     {
-      "area": "tests",
-      "checked_at": "2026-12-23",
-      "result": "Draft PR on repo-assist/test-template-filters; npm test 192 pass, 1 skipped",
-      "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-12-23",
-      "result": "Draft PR on repo-assist/eng-deps-minor-2026-12-23: in-range updates, audit 40 to 37",
-      "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
-    },
-    {
       "area": "qa",
       "checked_at": "2026-12-23",
       "result": "npm test passes; no docs change needed this run",
@@ -48,6 +30,24 @@
       "checked_at": "2026-12-23",
       "result": "Syndication cache error fix merged in PR #290",
       "follow_up": null
+    },
+    {
+      "area": "ci",
+      "checked_at": "2026-12-24",
+      "result": "Draft PR on repo-assist/eng-ci-markdown-check-2026-12-24 adds markdown:check to prose-check",
+      "follow_up": null
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-24",
+      "result": "Template tests PR #305 open; draft PR on repo-assist/test-latest-links-stream fixes event field and poll errors",
+      "follow_up": "latest-links polls hourly; connection may close first (unverified on Netlify)"
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-23",
+      "result": "Draft PR #308 open: in-range updates, audit 40 to 37",
+      "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
     }
   ],
   "completed_actions": [],
