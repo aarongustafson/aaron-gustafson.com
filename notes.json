@@ -9,8 +9,8 @@
   "checks": [
     {
       "area": "docs",
-      "checked_at": "2026-12-22",
-      "result": "Syndication guide fixes merged in PR #291",
+      "checked_at": "2026-12-25",
+      "result": "README check and markdown:check clean",
       "follow_up": null
     },
     {
@@ -21,8 +21,8 @@
     },
     {
       "area": "qa",
-      "checked_at": "2026-12-23",
-      "result": "npm test passes; no docs change needed this run",
+      "checked_at": "2026-12-25",
+      "result": "npm test: 187 pass, 1 skipped",
       "follow_up": null
     },
     {
@@ -33,9 +33,9 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-24",
-      "result": "Draft PR on repo-assist/improve-wayback-date fixes day of month in archive links",
-      "follow_up": "links.11tydata.js: \"is_404\" in data guard looks always true in probe, yet mocked run fetched; investigate"
+      "checked_at": "2026-12-25",
+      "result": "PR #311 open (archive date). OG guard appears to fetch only via Eleventy discovery pass; all 845 link URLs cached, no PR",
+      "follow_up": "Low: OG fetch may not skip 404 links in discovery pass"
     },
     {
       "area": "ci",
@@ -51,8 +51,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-24",
-      "result": "#305, #308, #309 CI green and merge cleanly with main",
+      "checked_at": "2026-12-25",
+      "result": "#305, #308, #309, #311 merge cleanly with main",
       "follow_up": null
     }
   ],
