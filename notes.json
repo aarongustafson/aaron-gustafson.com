@@ -22,7 +22,7 @@
     {
       "area": "qa",
       "checked_at": "2026-12-25",
-      "result": "npm test: 187 pass, 1 skipped",
+      "result": "npm test: 188 pass, 1 skipped",
       "follow_up": null
     },
     {
@@ -34,8 +34,8 @@
     {
       "area": "code",
       "checked_at": "2026-12-25",
-      "result": "PR #311 open (archive date). OG guard appears to fetch only via Eleventy discovery pass; all 845 link URLs cached, no PR",
-      "follow_up": "Low: OG fetch may not skip 404 links in discovery pass"
+      "result": "Draft PR opened from repo-assist/improve-talk-audio-links (talk audio link and caption)",
+      "follow_up": "toSentenceList mutates input for 3+ names; fix after #305 merges. OG guard may not skip 404 links"
     },
     {
       "area": "ci",
@@ -52,7 +52,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-25",
-      "result": "#305, #308, #309, #311 merge cleanly with main",
+      "result": "#305, #308, #309, #311 merge cleanly; new talk audio draft PR opened",
       "follow_up": null
     }
   ],
