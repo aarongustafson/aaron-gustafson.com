@@ -33,8 +33,7 @@ body_class: offline
 
 <script>
 	(function (window, document) {
-		var sw_version = "{{ site.sw_version }}:",
-			$h2 = document.createElement("h2"),
+		var $h2 = document.createElement("h2"),
 			$p = document.createElement("p"),
 			$template = document.getElementById("cached-link"),
 			$document = document.querySelector("main div.layout-container"),
@@ -46,7 +45,7 @@ body_class: offline
 		$message.innerHTML +=
 			" Hold tight. I may have something in the cache for you…";
 
-		caches.open(sw_version + "posts").then((cache) => {
+		caches.open("saved-posts").then((cache) => {
 			cache.keys().then((keys) => {
 				if (keys.length) {
 					var $header = $h2.cloneNode();
@@ -57,18 +56,23 @@ body_class: offline
 			});
 		});
 
-		caches.open(sw_version + "pages").then((cache) => {
-			cache.keys().then((keys) => {
+		// The pages cache name includes the service worker version
+		caches
+			.keys()
+			.then((names) => {
+				const name = names.find((name) => name.endsWith(":pages"));
+				return name ? caches.open(name).then((cache) => cache.keys()) : [];
+			})
+			.then((keys) => {
 				if (keys.length) {
 					var $header = $h2.cloneNode();
 					$header.innerText = "Pages Available Offline";
 					$document.appendChild($header);
 					keys.forEach(insertOfflineLink);
-				} else {
+				} else if (!displayed) {
 					$message.innerHTML = "You don’t have any cached files. I’m sorry.";
 				}
 			});
-		});
 
 		function insertOfflineLink(request) {
 			var data = JSON.parse(localStorage.getItem(request.url)),

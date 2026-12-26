@@ -36,6 +36,12 @@ function worker() {
 				async put(request, response) {
 					store.set(key(request), response.clone());
 				},
+				async add(request) {
+					await this.put(request, await context.fetch(request));
+				},
+				async keys() {
+					return [...store.keys()].map((url) => ({ url }));
+				},
 				async addAll(assets) {
 					const responses = await Promise.all(
 						assets.map(async (request) => {
@@ -234,13 +240,13 @@ test("asset cache misses ignore legacy caches and bypass the HTTP cache", async 
 });
 
 for (const [url, cacheName] of [
-	["/", "pages"],
-	["/notebook/example/", "posts"],
+	["/", "vtest:pages"],
+	["/notebook/example/", "saved-posts"],
 ]) {
 	test(`${cacheName} refresh silently in the background for the next load`, async () => {
 		const sw = worker();
 		const request = sw.request(url, "text/html");
-		const cache = await sw.caches.open(`vtest:${cacheName}`);
+		const cache = await sw.caches.open(cacheName);
 		await cache.put(request, new Response("old HTML"));
 		assert.equal(
 			await (await sw.dispatch("fetch", request)).text(),
@@ -274,4 +280,80 @@ test("uncached pages fall back to the installed offline page", async () => {
 		).text(),
 		"fresh",
 	);
+});
+
+test("saved posts survive worker updates and are listed offline", async () => {
+	const sw = worker();
+	const url = "https://www.aaron-gustafson.com/notebook/example/";
+	const storage = new Map();
+	const localStorage = {
+		getItem: (key) => storage.get(key) ?? null,
+		setItem: (key, value) => storage.set(key, value),
+	};
+	const added = [];
+	const element = () => ({
+		classList: { add() {}, contains: () => false },
+		listeners: {},
+		appendChild: (child) => added.push(child),
+		addEventListener(name, callback) {
+			this.listeners[name] = callback;
+		},
+		cloneNode: element,
+		getAttribute: () => "Example",
+	});
+	const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+	const button = element();
+	const created = [button];
+	vm.runInNewContext(
+		fs.readFileSync(
+			new URL("../../src/_javascript/post/save-offline.js", import.meta.url),
+			"utf8",
+		),
+		{
+			location: { href: url },
+			caches: sw.caches,
+			navigator: { serviceWorker: {} },
+			localStorage,
+			document: {
+				body: element(),
+				createElement: () => created.shift() ?? element(),
+				createDocumentFragment: element,
+				querySelector: element,
+			},
+		},
+	);
+	button.listeners.click({ preventDefault() {} });
+	await settle();
+	assert.equal(button.innerText, "Saved!");
+
+	await sw.dispatch("activate");
+
+	const link = element();
+	const excerpt = element();
+	const message = { innerHTML: "" };
+	const template = {
+		cloneNode: () => ({
+			content: {
+				querySelector: (selector) => (selector === "a" ? link : excerpt),
+			},
+		}),
+	};
+	const page = fs.readFileSync(
+		new URL("../../src/offline.html", import.meta.url),
+		"utf8",
+	);
+	added.length = 0;
+	vm.runInNewContext(page.match(/<script>([\s\S]*)<\/script>/)[1], {
+		caches: sw.caches,
+		localStorage,
+		document: {
+			createElement: element,
+			getElementById: (id) => (id === "message" ? message : template),
+			querySelector: element,
+		},
+	});
+	await settle();
+	assert.equal(link.href, url);
+	assert.match(message.innerHTML, /found in your cache/);
 });
