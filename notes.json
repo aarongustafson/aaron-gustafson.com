@@ -22,7 +22,7 @@
     {
       "area": "qa",
       "checked_at": "2026-12-26",
-      "result": "npm test: 192 pass, 1 skipped",
+      "result": "npm test: 188 pass, 1 skipped on offline-fix branch",
       "follow_up": null
     },
     {
@@ -34,8 +34,8 @@
     {
       "area": "code",
       "checked_at": "2026-12-26",
-      "result": "Draft PR from repo-assist/fix-og-image-meta-parsing",
-      "follow_up": "toSentenceList mutates input for 3+ names; fix after #305 merges. OG guard may not skip 404 links"
+      "result": "Draft PR from repo-assist/fix-saved-offline-posts (saved posts cache)",
+      "follow_up": "trimCache recurses before delete resolves; fix after offline PR merges. toSentenceList mutates input; fix after #305. OG guard may not skip 404 links"
     },
     {
       "area": "ci",
@@ -52,7 +52,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-26",
-      "result": "#305,#308,#309,#311,#312 merge cleanly; #312 approved by owner. New draft: og-image meta parsing",
+      "result": "#305,#308,#309,#311,#312,#313 open; #312 approved by owner. New draft: saved offline posts",
       "follow_up": null
     }
   ],
