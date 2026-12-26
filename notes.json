@@ -21,20 +21,20 @@
     },
     {
       "area": "qa",
-      "checked_at": "2026-12-25",
-      "result": "npm test: 188 pass, 1 skipped",
+      "checked_at": "2026-12-26",
+      "result": "npm test: 192 pass, 1 skipped",
       "follow_up": null
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-23",
-      "result": "Draft PR #308 open: in-range updates, audit 40 to 37",
+      "checked_at": "2026-12-26",
+      "result": "npm outdated: in-range covered by open PR #308",
       "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
     },
     {
       "area": "code",
-      "checked_at": "2026-12-25",
-      "result": "Draft PR opened from repo-assist/improve-talk-audio-links (talk audio link and caption)",
+      "checked_at": "2026-12-26",
+      "result": "Draft PR from repo-assist/fix-og-image-meta-parsing",
       "follow_up": "toSentenceList mutates input for 3+ names; fix after #305 merges. OG guard may not skip 404 links"
     },
     {
@@ -51,8 +51,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-25",
-      "result": "#305, #308, #309, #311 merge cleanly; new talk audio draft PR opened",
+      "checked_at": "2026-12-26",
+      "result": "#305,#308,#309,#311,#312 merge cleanly; #312 approved by owner. New draft: og-image meta parsing",
       "follow_up": null
     }
   ],
