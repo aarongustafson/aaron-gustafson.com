@@ -13,7 +13,8 @@ slides:
   download: 2015/responsive-day-out/where-do-we-go-from-here.pdf
   size: 24.2 MB
 audio:
-  file: http://responsiveconf.com.s3.amazonaws.com/2015/audio/15-aaron-gustafson-responsiveconf2015.mp3
+  file: /m/15-aaron-gustafson-responsiveconf2015.mp3
+  interview: /m/16-chat-with-rosie-lyza-and-aaron-responsiveconf2015.mp3
 text: /notebook/where-do-we-go-from-here/
 ---
 

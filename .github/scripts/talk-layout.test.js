@@ -43,11 +43,25 @@ test("talk audio link and caption use the audio data", () => {
 		speaking_engagements: [
 			{ id: 1, title: "Event", url: "https://example.com/event", date: "d" },
 		],
-		audio: { file: "https://example.com/talk.mp3" },
+		audio: {
+			file: "/m/15-aaron-gustafson-responsiveconf2015.mp3",
+			interview: "/m/16-chat-with-rosie-lyza-and-aaron-responsiveconf2015.mp3",
+		},
 		text: "/notebook/talk/",
 	});
 
-	assert.match(html, /<a href="https:\/\/example\.com\/talk\.mp3" download>/);
+	assert.match(
+		html,
+		/<a href="\/m\/15-aaron-gustafson-responsiveconf2015\.mp3" download>/,
+	);
+	assert.match(
+		html,
+		/<a href="\/m\/16-chat-with-rosie-lyza-and-aaron-responsiveconf2015\.mp3" download>/,
+	);
+	assert.match(
+		html,
+		/<audio class="talk__audio__embed audio-embed__audio" src="\/m\/16-chat-with-rosie-lyza-and-aaron-responsiveconf2015\.mp3" controls><\/audio>/,
+	);
 	assert.match(
 		html,
 		/Audio recorded at <a href="https:\/\/example\.com\/event">Event on d<\/a>/,
