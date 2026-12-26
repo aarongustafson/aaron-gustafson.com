@@ -1,6 +1,23 @@
 // Simple Open Graph scraper implementation for Deno/Edge Functions
 import { headers as securityHeaders } from "../lib/security-headers.js";
 
+function findMetaContent(html, key, value) {
+	// Quoted values may contain ">"
+	for (const [tag] of html.matchAll(/<meta\s(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+		const attributes = {};
+		for (const [, name, double, single] of tag.matchAll(
+			/([^\s=<>"'/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+		)) {
+			attributes[name.toLowerCase()] = double ?? single;
+		}
+
+		if (attributes[key]?.toLowerCase() === value && attributes.content) {
+			return attributes.content.replaceAll("&amp;", "&");
+		}
+	}
+	return false;
+}
+
 async function extractOgImage(url) {
 	try {
 		const response = await fetch(url, {
@@ -18,23 +35,11 @@ async function extractOgImage(url) {
 
 		const html = await response.text();
 
-		// Extract og:image using regex (simple approach for edge functions)
-		const ogImageMatch = html.match(
-			/<meta\s+property=["\']og:image["\']\s+content=["\']([^"\']+)["\'][^>]*>/i,
+		return (
+			findMetaContent(html, "property", "og:image") ||
+			// Fallback to other image meta tags
+			findMetaContent(html, "name", "twitter:image")
 		);
-		if (ogImageMatch && ogImageMatch[1]) {
-			return ogImageMatch[1];
-		}
-
-		// Fallback to other image meta tags
-		const twitterImageMatch = html.match(
-			/<meta\s+name=["\']twitter:image["\']\s+content=["\']([^"\']+)["\'][^>]*>/i,
-		);
-		if (twitterImageMatch && twitterImageMatch[1]) {
-			return twitterImageMatch[1];
-		}
-
-		return false;
 	} catch (error) {
 		console.error("Error extracting OG image:", error);
 		return false;
