@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
+import vm from "node:vm";
 import JSONFeedStream from "../../.netlify/edge-functions/JSONFeedStream.js";
 
 const flush = () => new Promise(setImmediate);
@@ -36,4 +38,45 @@ test("latest links stream recovers from a failed poll and emits each update once
 	assert.equal(extra, false);
 	await reader.cancel();
 	await pending;
+});
+
+test("a deployed message updates every matching widget", async () => {
+	const updated = [];
+	let onMessage;
+	const widgets = {
+		async matchAll({ tag }) {
+			return ["one", "two"].map((data) => ({
+				definition: { tag, data, msAcTemplate: "template" },
+			}));
+		},
+		async updateByTag(tag, payload) {
+			updated.push(`${tag}:${payload.data}`);
+		},
+	};
+	const context = vm.createContext({
+		self: { registration: {}, widgets, addEventListener() {} },
+		console: { log() {} },
+		fetch: async (url) => new Response(url),
+		EventSource: class {
+			addEventListener(type, listener) {
+				onMessage = listener;
+			}
+		},
+	});
+	for (const file of ["widgets", "serverEvents"]) {
+		vm.runInContext(
+			fs.readFileSync(
+				new URL(
+					`../../src/_javascript/serviceworker/${file}.js`,
+					import.meta.url,
+				),
+				"utf8",
+			),
+			context,
+		);
+	}
+
+	onMessage({ data: JSON.stringify({ event: "deployed" }) });
+	await flush();
+	assert.deepEqual(updated.sort(), ["feed-links:one", "feed-links:two"]);
 });

@@ -92,9 +92,9 @@ async function initializeWidget(widget) {
 }
 
 async function updateWidgetByTag(tag) {
-	var widget = await self.widgets.matchAll({ tag });
-	console.log("updating", widget, "from serverEvent");
-	await updateWidget(widget);
+	const matches = await self.widgets.matchAll({ tag });
+	console.log("updating", matches, "from serverEvent");
+	await Promise.all(matches.map(updateWidget));
 }
 
 async function updateWidget(widget) {
