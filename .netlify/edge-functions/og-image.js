@@ -12,7 +12,7 @@ function findMetaContent(html, key, value) {
 		}
 
 		if (attributes[key]?.toLowerCase() === value && attributes.content) {
-			return attributes.content.replaceAll("&amp;", "&");
+			return attributes.content;
 		}
 	}
 	return false;

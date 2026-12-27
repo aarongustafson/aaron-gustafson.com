@@ -29,12 +29,20 @@ test("reads og:image regardless of attribute order", async (t) => {
 	assert.equal(image, "https://example.org/a.png");
 });
 
-test("decodes ampersands in image URLs", async (t) => {
+test("leaves HTML entities for the caller to decode", async (t) => {
 	const image = await extract(
 		t,
 		`<meta property='og:image' content='https://example.org/a.png?w=1&amp;h=2'>`,
 	);
-	assert.equal(image, "https://example.org/a.png?w=1&h=2");
+	assert.equal(image, "https://example.org/a.png?w=1&amp;h=2");
+});
+
+test("preserves literal entity text for a single caller decode", async (t) => {
+	const image = await extract(
+		t,
+		`<meta property="og:image" content="https://example.org/a.png?label=&amp;amp;quot;">`,
+	);
+	assert.equal(image, "https://example.org/a.png?label=&amp;amp;quot;");
 });
 
 test("prefers og:image over an earlier twitter:image", async (t) => {
