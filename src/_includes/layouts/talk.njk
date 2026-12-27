@@ -62,13 +62,16 @@ is_post: true
 								style="view-transition-name: {{ transition_root }}-tags"
 								>{{ tag_list( tags ) }}</dd>
 
-						{% if slides.download or text %}
+						{% if slides.download or text or audio %}
 							<dt class="dont-read">Resources</dt>
 							{% if slides.download %}
 								<dd class="dont-read"><a href="https://github.com/aarongustafson/talks-and-workshops/raw/main/{{ slides.download }}"{% if slides.size %} download{% endif %}>Slides{% if slides.size %} (PDF{% if slides.size %}, {{ slides.size }}{% endif %}){% endif %}</a>
 							{% endif %}
 							{% if audio %}
-								<dd class="dont-read"><a href="{{ file }}" download>Audio (MP3)</a>
+								<dd class="dont-read"><a href="{{ audio.file }}" download>Audio (MP3)</a>
+								{% if audio.interview %}
+									<dd class="dont-read"><a href="{{ audio.interview }}" download>Interview (MP3)</a>
+								{% endif %}
 							{% endif %}
 							{% if text %}
 								<dd class="dont-read"><a href="{{ text }}">Text Version</a>
@@ -103,7 +106,7 @@ is_post: true
 					{{ content | safe }}
 
 					{% if audio %}
-						{%- set evt = speaking_engagements | pluck( 'id', video.event ) -%}
+						{%- set evt = speaking_engagements | pluck( 'id', audio.event or events[0] ) -%}
 						<h2 class="subsection__header">Listen to This 
 							{% if category | isArray %} as a {% endif %}
 							{% if category == "keynote" %}Keynote{% else %}Talk{% endif %}
@@ -114,6 +117,14 @@ is_post: true
 							</div>
 							<figcaption>Audio recorded at <a href="{{ evt.url }}">{{ evt.title }} on {{ datetime( evt.date, "talk__event__date" ) }}</a></figcaption>
 						</figure>
+						{% if audio.interview %}
+							<figure class="talk__audio">
+								<div class="audio-embed">
+									<audio class="talk__audio__embed audio-embed__audio" src="{{ audio.interview }}" controls></audio>
+								</div>
+								<figcaption>Post-talk interview</figcaption>
+							</figure>
+						{% endif %}
 					{% endif %}
 
 					{% if video %}
