@@ -8,7 +8,9 @@ if ("widgets" in self) {
 				var message = JSON.parse(event.data);
 				// console.log(message);
 				if (message.event == "deployed") {
-					updateWidgetByTag(widget_tag);
+					updateWidgetByTag(widget_tag).catch((error) => {
+						console.warn(`Couldn’t refresh the widget ${widget_tag}`, error);
+					});
 				}
 			},
 			false,

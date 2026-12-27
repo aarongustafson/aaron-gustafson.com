@@ -80,3 +80,67 @@ test("a deployed message updates every matching widget", async () => {
 	await flush();
 	assert.deepEqual(updated.sort(), ["feed-links:one", "feed-links:two"]);
 });
+
+test("a failed widget refresh is logged and a later deployment can retry", async (t) => {
+	for (const failure of ["matchAll", "template", "data"]) {
+		await t.test(failure, async () => {
+			const error = new Error(`failed ${failure}`);
+			const warnings = [];
+			const updated = [];
+			let failing = true;
+			let onMessage;
+			const widgets = {
+				async matchAll({ tag }) {
+					if (failing && failure === "matchAll") throw error;
+					return [
+						{ definition: { tag, data: "data", msAcTemplate: "template" } },
+					];
+				},
+				async updateByTag(tag, payload) {
+					updated.push({ tag, ...payload });
+				},
+			};
+			const context = vm.createContext({
+				self: { registration: {}, widgets, addEventListener() {} },
+				console: { log() {}, warn: (...args) => warnings.push(args) },
+				fetch: async (url) => {
+					if (failing && failure === url) throw error;
+					return new Response(url);
+				},
+				EventSource: class {
+					addEventListener(type, listener) {
+						onMessage = listener;
+					}
+				},
+			});
+			for (const file of ["widgets", "serverEvents"]) {
+				vm.runInContext(
+					fs.readFileSync(
+						new URL(
+							`../../src/_javascript/serviceworker/${file}.js`,
+							import.meta.url,
+						),
+						"utf8",
+					),
+					context,
+				);
+			}
+
+			const message = { data: JSON.stringify({ event: "deployed" }) };
+			onMessage(message);
+			await flush();
+			assert.deepEqual(warnings, [
+				["Couldn’t refresh the widget feed-links", error],
+			]);
+			assert.equal(updated.length, 0);
+
+			failing = false;
+			onMessage(message);
+			await flush();
+			assert.deepEqual(updated, [
+				{ tag: "feed-links", template: "template", data: "data" },
+			]);
+			assert.equal(warnings.length, 1);
+		});
+	}
+});
