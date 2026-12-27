@@ -15,14 +15,14 @@
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-23",
-      "result": "Profiled build: html-minifier and images transform dominate; no safe worthwhile change. svgContents PR #304 merged",
+      "checked_at": "2026-12-27",
+      "result": "No worthwhile safe change (build profiled 2026-12-23); svgContents #304 merged",
       "follow_up": null
     },
     {
       "area": "qa",
       "checked_at": "2026-12-27",
-      "result": "npm test: 194 pass, 1 skipped on toSentenceList branch",
+      "result": "npm test: 195 pass, 1 skipped on #313 branch",
       "follow_up": null
     },
     {
@@ -34,7 +34,7 @@
     {
       "area": "code",
       "checked_at": "2026-12-27",
-      "result": "Draft PR from repo-assist/improve-to-sentence-list (no input mutation)",
+      "result": "toSentenceList fix merged as #316",
       "follow_up": "trimCache recurses before delete resolves; fix after #314 merges. OG guard may not skip 404 links"
     },
     {
@@ -52,7 +52,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-27",
-      "result": "#305,#308,#311,#312 merged. Open: #309,#313,#314, new toSentenceList draft",
+      "result": "#316 merged. Open: #309,#313,#314; pushed duplicate-attribute fix to #313",
       "follow_up": null
     }
   ],
