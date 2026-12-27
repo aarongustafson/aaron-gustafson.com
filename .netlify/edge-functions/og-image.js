@@ -6,7 +6,7 @@ function findMetaContent(html, key, value) {
 	for (const [tag] of html.matchAll(/<meta\s(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
 		const attributes = {};
 		for (const [, name, double, single] of tag.matchAll(
-			/([^\s=<>"'/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+			/\s([^\s=<>"'/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
 		)) {
 			attributes[name.toLowerCase()] = double ?? single;
 		}
