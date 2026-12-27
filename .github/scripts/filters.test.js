@@ -40,5 +40,8 @@ test("required supports all-of and any-of field lists", () => {
 		{ name: "C", content: {} },
 	];
 	assert.deepEqual(filters.required(items, "name && content"), [items[0]]);
-	assert.deepEqual(filters.required(items, "name || content"), items);
+	assert.deepEqual(
+		filters.required([...items, { name: " ", content: {} }], "name || content"),
+		items,
+	);
 });
