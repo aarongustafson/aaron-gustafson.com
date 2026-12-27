@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
+import { JSDOM } from "jsdom";
 import {
 	getAssetVersion,
 	getPreinstallAssets,
@@ -15,7 +16,7 @@ const source = (file) =>
 		"utf8",
 	);
 
-function worker() {
+function worker(version = "test", sharedCaches) {
 	const listeners = {};
 	const stores = new Map();
 	const requests = [];
@@ -25,7 +26,7 @@ function worker() {
 			typeof request === "string" ? request : request.url,
 			"https://www.aaron-gustafson.com",
 		).href;
-	const caches = {
+	const caches = sharedCaches || {
 		async open(name) {
 			if (!stores.has(name)) stores.set(name, new Map());
 			const store = stores.get(name);
@@ -92,7 +93,7 @@ function worker() {
 		},
 	});
 	const header = source("_header")
-		.replace("{{ VERSION }}", "test")
+		.replace("{{ VERSION }}", version)
 		.replace(
 			'"{{ ASSETS }}"',
 			JSON.stringify([
@@ -282,6 +283,26 @@ test("uncached pages fall back to the installed offline page", async () => {
 	);
 });
 
+async function offlinePage(caches, storage = new Map()) {
+	const page = fs.readFileSync(
+		new URL("../../src/offline.html", import.meta.url),
+		"utf8",
+	);
+	const dom = new JSDOM(
+		`<main><div class="layout-container">${page}</div></main>`,
+		{
+			url: "https://www.aaron-gustafson.com/offline/",
+			runScripts: "outside-only",
+		},
+	);
+	dom.window.caches = caches;
+	for (const [key, value] of storage)
+		dom.window.localStorage.setItem(key, value);
+	dom.window.eval(dom.window.document.querySelector("script").textContent);
+	await new Promise((resolve) => setImmediate(resolve));
+	return dom;
+}
+
 test("saved posts survive worker updates and are listed offline", async () => {
 	const sw = worker();
 	const url = "https://www.aaron-gustafson.com/notebook/example/";
@@ -327,33 +348,46 @@ test("saved posts survive worker updates and are listed offline", async () => {
 	await settle();
 	assert.equal(button.innerText, "Saved!");
 
-	await sw.dispatch("activate");
+	await sw.caches.open("vtest:pages");
+	await sw.caches.open("vnext:pages");
+	const next = worker("next", sw.caches);
+	await next.dispatch("activate");
+	assert.deepEqual(await sw.caches.keys(), ["saved-posts", "vnext:pages"]);
+	assert.ok(await (await sw.caches.open("saved-posts")).match(url));
 
-	const link = element();
-	const excerpt = element();
-	const message = { innerHTML: "" };
-	const template = {
-		cloneNode: () => ({
-			content: {
-				querySelector: (selector) => (selector === "a" ? link : excerpt),
-			},
-		}),
-	};
-	const page = fs.readFileSync(
-		new URL("../../src/offline.html", import.meta.url),
-		"utf8",
+	const dom = await offlinePage(sw.caches, storage);
+	assert.equal(dom.window.document.querySelector("article a").href, url);
+	assert.match(
+		dom.window.document.getElementById("message").innerHTML,
+		/found in your cache/,
 	);
-	added.length = 0;
-	vm.runInNewContext(page.match(/<script>([\s\S]*)<\/script>/)[1], {
-		caches: sw.caches,
-		localStorage,
-		document: {
-			createElement: element,
-			getElementById: (id) => (id === "message" ? message : template),
-			querySelector: element,
-		},
-	});
-	await settle();
-	assert.equal(link.href, url);
-	assert.match(message.innerHTML, /found in your cache/);
+	dom.window.close();
+});
+
+test("cached pages without usable metadata are listed by URL", async () => {
+	const sw = worker();
+	const pages = await sw.caches.open("vtest:pages");
+	const url = "https://www.aaron-gustafson.com/notebook/pg-2/";
+	await pages.put(url, new Response("page"));
+	for (const storage of [new Map(), new Map([[url, "{"]])]) {
+		const dom = await offlinePage(sw.caches, storage);
+		const link = dom.window.document.querySelector("article a");
+		assert.equal(link.href, url);
+		assert.equal(link.textContent, "/notebook/pg-2/");
+		assert.match(
+			dom.window.document.getElementById("message").innerHTML,
+			/found in your cache/,
+		);
+		dom.window.close();
+	}
+});
+
+test("offline page reports when both caches are empty", async () => {
+	const dom = await offlinePage(worker().caches);
+	assert.match(
+		dom.window.document.getElementById("message").textContent,
+		/don’t have any cached files/,
+	);
+	assert.equal(dom.window.document.querySelector("article a"), null);
+	dom.window.close();
 });
