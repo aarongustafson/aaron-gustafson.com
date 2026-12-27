@@ -29,6 +29,15 @@ test("reads og:image regardless of attribute order", async (t) => {
 	assert.equal(image, "https://example.org/a.png");
 });
 
+test("does not scan attribute-like text inside a long attribute value", async (t) => {
+	const padding = `x ${"padding ".repeat(4000)}property='og:image' content='https://example.org/decoy.png'`;
+	const image = await extract(
+		t,
+		`<meta data-padding="${padding}" property="og:image" content="https://example.org/a.png">`,
+	);
+	assert.equal(image, "https://example.org/a.png");
+});
+
 test("leaves HTML entities for the caller to decode", async (t) => {
 	const image = await extract(
 		t,

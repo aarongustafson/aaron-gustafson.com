@@ -5,10 +5,45 @@ function findMetaContent(html, key, value) {
 	// Quoted values may contain ">"
 	for (const [tag] of html.matchAll(/<meta\s(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
 		const attributes = {};
-		for (const [, name, double, single] of tag.matchAll(
-			/\s([^\s=<>"'/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
-		)) {
-			attributes[name.toLowerCase()] = double ?? single;
+		let index = 5;
+
+		while (index < tag.length) {
+			while (/\s/.test(tag[index] || "")) index++;
+			if (tag[index] === ">" || index >= tag.length) break;
+			if (tag[index] === "/") {
+				index++;
+				continue;
+			}
+
+			const nameStart = index;
+			while (index < tag.length && !/[\s=/>]/.test(tag[index])) index++;
+			if (index === nameStart) {
+				index++;
+				continue;
+			}
+
+			const name = tag.slice(nameStart, index).toLowerCase();
+			while (/\s/.test(tag[index] || "")) index++;
+
+			let attributeValue = "";
+			if (tag[index] === "=") {
+				index++;
+				while (/\s/.test(tag[index] || "")) index++;
+
+				const quote = tag[index];
+				if (quote === '"' || quote === "'") {
+					const valueStart = ++index;
+					while (index < tag.length && tag[index] !== quote) index++;
+					attributeValue = tag.slice(valueStart, index);
+					if (tag[index] === quote) index++;
+				} else {
+					const valueStart = index;
+					while (index < tag.length && !/[\s>]/.test(tag[index])) index++;
+					attributeValue = tag.slice(valueStart, index);
+				}
+			}
+
+			attributes[name] = attributeValue;
 		}
 
 		if (attributes[key]?.toLowerCase() === value && attributes.content) {
