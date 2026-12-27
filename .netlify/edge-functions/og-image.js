@@ -43,7 +43,7 @@ function findMetaContent(html, key, value) {
 				}
 			}
 
-			attributes[name] = attributeValue;
+			attributes[name] ??= attributeValue; // HTML keeps the first duplicate
 		}
 
 		if (attributes[key]?.toLowerCase() === value && attributes.content) {

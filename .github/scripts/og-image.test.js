@@ -74,3 +74,11 @@ test("falls back to twitter:image", async (t) => {
 test("returns false without an image tag", async (t) => {
 	assert.equal(await extract(t, "<meta charset=utf-8>"), false);
 });
+
+test("keeps the first of duplicate attributes", async (t) => {
+	const image = await extract(
+		t,
+		`<meta property="og:image" content="https://example.org/a.png" CONTENT="https://example.org/b.png" property="other">`,
+	);
+	assert.equal(image, "https://example.org/a.png");
+});
