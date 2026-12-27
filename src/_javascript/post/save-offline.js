@@ -8,7 +8,7 @@
 			$intro = document.createElement("dt"),
 			$controls = document.createElement("dd"),
 			$df = document.createDocumentFragment(),
-			post_cache = window.sw_version + "posts",
+			post_cache = "saved-posts",
 			caches = window.caches,
 			location = window.location.href;
 

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
+import { JSDOM } from "jsdom";
 import {
 	getAssetVersion,
 	getPreinstallAssets,
@@ -15,7 +16,7 @@ const source = (file) =>
 		"utf8",
 	);
 
-function worker() {
+function worker(version = "test", sharedCaches) {
 	const listeners = {};
 	const stores = new Map();
 	const requests = [];
@@ -25,7 +26,7 @@ function worker() {
 			typeof request === "string" ? request : request.url,
 			"https://www.aaron-gustafson.com",
 		).href;
-	const caches = {
+	const caches = sharedCaches || {
 		async open(name) {
 			if (!stores.has(name)) stores.set(name, new Map());
 			const store = stores.get(name);
@@ -35,6 +36,12 @@ function worker() {
 				},
 				async put(request, response) {
 					store.set(key(request), response.clone());
+				},
+				async add(request) {
+					await this.put(request, await context.fetch(request));
+				},
+				async keys() {
+					return [...store.keys()].map((url) => ({ url }));
 				},
 				async addAll(assets) {
 					const responses = await Promise.all(
@@ -86,7 +93,7 @@ function worker() {
 		},
 	});
 	const header = source("_header")
-		.replace("{{ VERSION }}", "test")
+		.replace("{{ VERSION }}", version)
 		.replace(
 			'"{{ ASSETS }}"',
 			JSON.stringify([
@@ -234,13 +241,13 @@ test("asset cache misses ignore legacy caches and bypass the HTTP cache", async 
 });
 
 for (const [url, cacheName] of [
-	["/", "pages"],
-	["/notebook/example/", "posts"],
+	["/", "vtest:pages"],
+	["/notebook/example/", "saved-posts"],
 ]) {
 	test(`${cacheName} refresh silently in the background for the next load`, async () => {
 		const sw = worker();
 		const request = sw.request(url, "text/html");
-		const cache = await sw.caches.open(`vtest:${cacheName}`);
+		const cache = await sw.caches.open(cacheName);
 		await cache.put(request, new Response("old HTML"));
 		assert.equal(
 			await (await sw.dispatch("fetch", request)).text(),
@@ -274,4 +281,113 @@ test("uncached pages fall back to the installed offline page", async () => {
 		).text(),
 		"fresh",
 	);
+});
+
+async function offlinePage(caches, storage = new Map()) {
+	const page = fs.readFileSync(
+		new URL("../../src/offline.html", import.meta.url),
+		"utf8",
+	);
+	const dom = new JSDOM(
+		`<main><div class="layout-container">${page}</div></main>`,
+		{
+			url: "https://www.aaron-gustafson.com/offline/",
+			runScripts: "outside-only",
+		},
+	);
+	dom.window.caches = caches;
+	for (const [key, value] of storage)
+		dom.window.localStorage.setItem(key, value);
+	dom.window.eval(dom.window.document.querySelector("script").textContent);
+	await new Promise((resolve) => setImmediate(resolve));
+	return dom;
+}
+
+test("saved posts survive worker updates and are listed offline", async () => {
+	const sw = worker();
+	const url = "https://www.aaron-gustafson.com/notebook/example/";
+	const storage = new Map();
+	const localStorage = {
+		getItem: (key) => storage.get(key) ?? null,
+		setItem: (key, value) => storage.set(key, value),
+	};
+	const added = [];
+	const element = () => ({
+		classList: { add() {}, contains: () => false },
+		listeners: {},
+		appendChild: (child) => added.push(child),
+		addEventListener(name, callback) {
+			this.listeners[name] = callback;
+		},
+		cloneNode: element,
+		getAttribute: () => "Example",
+	});
+	const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+	const button = element();
+	const created = [button];
+	vm.runInNewContext(
+		fs.readFileSync(
+			new URL("../../src/_javascript/post/save-offline.js", import.meta.url),
+			"utf8",
+		),
+		{
+			location: { href: url },
+			caches: sw.caches,
+			navigator: { serviceWorker: {} },
+			localStorage,
+			document: {
+				body: element(),
+				createElement: () => created.shift() ?? element(),
+				createDocumentFragment: element,
+				querySelector: element,
+			},
+		},
+	);
+	button.listeners.click({ preventDefault() {} });
+	await settle();
+	assert.equal(button.innerText, "Saved!");
+
+	await sw.caches.open("vtest:pages");
+	await sw.caches.open("vnext:pages");
+	const next = worker("next", sw.caches);
+	await next.dispatch("activate");
+	assert.deepEqual(await sw.caches.keys(), ["saved-posts", "vnext:pages"]);
+	assert.ok(await (await sw.caches.open("saved-posts")).match(url));
+
+	const dom = await offlinePage(sw.caches, storage);
+	assert.equal(dom.window.document.querySelector("article a").href, url);
+	assert.match(
+		dom.window.document.getElementById("message").innerHTML,
+		/found in your cache/,
+	);
+	dom.window.close();
+});
+
+test("cached pages without usable metadata are listed by URL", async () => {
+	const sw = worker();
+	const pages = await sw.caches.open("vtest:pages");
+	const url = "https://www.aaron-gustafson.com/notebook/pg-2/";
+	await pages.put(url, new Response("page"));
+	for (const storage of [new Map(), new Map([[url, "{"]])]) {
+		const dom = await offlinePage(sw.caches, storage);
+		const link = dom.window.document.querySelector("article a");
+		assert.equal(link.href, url);
+		assert.equal(link.textContent, "/notebook/pg-2/");
+		assert.match(
+			dom.window.document.getElementById("message").innerHTML,
+			/found in your cache/,
+		);
+		dom.window.close();
+	}
+});
+
+test("offline page reports when both caches are empty", async () => {
+	const dom = await offlinePage(worker().caches);
+	assert.match(
+		dom.window.document.getElementById("message").textContent,
+		/don’t have any cached files/,
+	);
+	assert.equal(dom.window.document.querySelector("article a"), null);
+	dom.window.close();
 });

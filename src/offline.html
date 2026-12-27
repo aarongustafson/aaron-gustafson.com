@@ -33,8 +33,7 @@ body_class: offline
 
 <script>
 	(function (window, document) {
-		var sw_version = "{{ site.sw_version }}:",
-			$h2 = document.createElement("h2"),
+		var $h2 = document.createElement("h2"),
 			$p = document.createElement("p"),
 			$template = document.getElementById("cached-link"),
 			$document = document.querySelector("main div.layout-container"),
@@ -46,46 +45,51 @@ body_class: offline
 		$message.innerHTML +=
 			" Hold tight. I may have something in the cache for you…";
 
-		caches.open(sw_version + "posts").then((cache) => {
-			cache.keys().then((keys) => {
+		Promise.all([
+			caches.open("saved-posts").then((cache) => cache.keys()),
+			caches.keys().then((names) => {
+				const name = names.find((name) => name.endsWith(":pages"));
+				return name ? caches.open(name).then((cache) => cache.keys()) : [];
+			}),
+		]).then(([posts, pages]) => {
+			[
+				["Posts Available Offline", posts],
+				["Pages Available Offline", pages],
+			].forEach(([title, keys]) => {
 				if (keys.length) {
 					var $header = $h2.cloneNode();
-					$header.innerText = "Posts Available Offline";
+					$header.innerText = title;
 					$document.appendChild($header);
 					keys.forEach(insertOfflineLink);
 				}
 			});
-		});
-
-		caches.open(sw_version + "pages").then((cache) => {
-			cache.keys().then((keys) => {
-				if (keys.length) {
-					var $header = $h2.cloneNode();
-					$header.innerText = "Pages Available Offline";
-					$document.appendChild($header);
-					keys.forEach(insertOfflineLink);
-				} else {
-					$message.innerHTML = "You don’t have any cached files. I’m sorry.";
-				}
-			});
+			if (!displayed) {
+				$message.innerHTML = "You don’t have any cached files. I’m sorry.";
+			}
 		});
 
 		function insertOfflineLink(request) {
-			var data = JSON.parse(localStorage.getItem(request.url)),
-				$tpl = $template.cloneNode(true),
+			var data;
+			try {
+				data = JSON.parse(localStorage.getItem(request.url));
+			} catch (error) {
+				data = null;
+			}
+			var $tpl = $template.cloneNode(true),
 				$df = $tpl.content,
 				$link = $df.querySelector("a");
-			if (data) {
-				$link.href = request.url;
-				$link.innerText = data.title;
-				$df.querySelector(".entry__content--excerpt").innerHTML =
-					"<p>" + data.description + "</p>";
-				$document.appendChild($df);
-				displayed++;
-				if (displayed == 1) {
-					$message.innerHTML =
-						"Here’s what I found in your cache that you <em>can</em> view offline.";
-				}
+			$link.href = request.url;
+			$link.textContent = (data && data.title) || new URL(request.url).pathname;
+			if (data && data.description) {
+				var $description = $p.cloneNode();
+				$description.textContent = data.description;
+				$df.querySelector(".entry__content--excerpt").appendChild($description);
+			}
+			$document.appendChild($df);
+			displayed++;
+			if (displayed == 1) {
+				$message.innerHTML =
+					"Here’s what I found in your cache that you <em>can</em> view offline.";
 			}
 		}
 	})(this, this.document);

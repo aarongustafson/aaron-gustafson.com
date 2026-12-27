@@ -15,6 +15,9 @@ const version = "v{{ VERSION }}:",
 		// Offline
 		offline_page,
 	],
+	// Unversioned so saved posts survive updates.
+	// Also used by post/save-offline.js and offline.html
+	saved_posts = "saved-posts",
 	// caches
 	sw_caches = {
 		static: {
@@ -29,7 +32,7 @@ const version = "v{{ VERSION }}:",
 			limit: 5,
 		},
 		posts: {
-			name: `${version}posts`,
+			name: saved_posts,
 			limit: 10,
 			path: /\/(notebook|speaking-engagements)\/(?!pg-\d\/).+/,
 		},

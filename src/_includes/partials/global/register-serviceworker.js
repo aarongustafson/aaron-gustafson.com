@@ -1,7 +1,6 @@
 (function (window, navigator, document) {
 	// Register the service worker
 	if ("serviceWorker" in navigator) {
-		window.sw_version = "v{{ sw.version }}";
 		var hadController = Boolean(navigator.serviceWorker.controller);
 		var refreshRequested = false;
 		var updateBanner;
