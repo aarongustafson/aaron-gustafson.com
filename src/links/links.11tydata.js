@@ -150,7 +150,7 @@ function archived(data) {
   let archive_url = "https://web.archive.org/web/{{ DATE }}/{{ URL }}";
   let month = data.date.getUTCMonth() + 1;
   month = month < 10 ? "0" + month : month;
-  let day = data.date.getDay();
+  let day = data.date.getUTCDate();
   day = day < 10 ? "0" + day : day;
   archive_url = archive_url
     .replace("{{ DATE }}", `${data.date.getUTCFullYear()}${month}${day}`)
