@@ -9,8 +9,8 @@
   "checks": [
     {
       "area": "docs",
-      "checked_at": "2026-12-25",
-      "result": "README check and markdown:check clean",
+      "checked_at": "2026-12-28",
+      "result": "TESTING.md example and file references verified; no change",
       "follow_up": null
     },
     {
@@ -21,8 +21,8 @@
     },
     {
       "area": "qa",
-      "checked_at": "2026-12-27",
-      "result": "npm test: 195 pass, 1 skipped on #313 branch",
+      "checked_at": "2026-12-28",
+      "result": "npm test: 212 pass, 1 skipped on trim-cache branch",
       "follow_up": null
     },
     {
@@ -33,9 +33,9 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-27",
-      "result": "toSentenceList fix merged as #316",
-      "follow_up": "trimCache recurses before delete resolves; fix after #314 merges. OG guard may not skip 404 links"
+      "checked_at": "2026-12-28",
+      "result": "PR for trimCache race and waitUntil created (branch repo-assist/fix-trim-cache)",
+      "follow_up": "OG image guard may not skip 404 links"
     },
     {
       "area": "ci",
@@ -51,8 +51,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-27",
-      "result": "#316 merged. Open: #309,#313,#314; pushed duplicate-attribute fix to #313",
+      "checked_at": "2026-12-28",
+      "result": "#309,#313,#314 merged. Open: trim-cache PR",
       "follow_up": null
     }
   ],
