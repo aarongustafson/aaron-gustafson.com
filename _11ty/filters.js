@@ -100,8 +100,8 @@ export default {
 		if (i === 2) {
 			return `${objectToString(arr[0])} and ${objectToString(arr[1])}`;
 		}
-		let last = objectToString(arr.pop());
-		let list = arr.map((item) => objectToString(item));
+		const last = objectToString(arr[i - 1]);
+		const list = arr.slice(0, -1).map((item) => objectToString(item));
 		return `${list.join(", ")}, and ${last}`;
 	},
 

@@ -9,7 +9,7 @@ self.addEventListener("activate", (event) => {
 				return Promise.all(
 					keys
 						.filter((key) => {
-							return !key.startsWith(version);
+							return !key.startsWith(version) && key !== saved_posts;
 						})
 						.map((key) => {
 							return caches.delete(key);

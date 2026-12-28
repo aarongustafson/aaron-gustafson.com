@@ -1,6 +1,58 @@
 // Simple Open Graph scraper implementation for Deno/Edge Functions
 import { headers as securityHeaders } from "../lib/security-headers.js";
 
+function findMetaContent(html, key, value) {
+	// Quoted values may contain ">"
+	for (const [tag] of html.matchAll(/<meta\s(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+		const attributes = {};
+		let index = 5;
+
+		while (index < tag.length) {
+			while (/\s/.test(tag[index] || "")) index++;
+			if (tag[index] === ">" || index >= tag.length) break;
+			if (tag[index] === "/") {
+				index++;
+				continue;
+			}
+
+			const nameStart = index;
+			while (index < tag.length && !/[\s=/>]/.test(tag[index])) index++;
+			if (index === nameStart) {
+				index++;
+				continue;
+			}
+
+			const name = tag.slice(nameStart, index).toLowerCase();
+			while (/\s/.test(tag[index] || "")) index++;
+
+			let attributeValue = "";
+			if (tag[index] === "=") {
+				index++;
+				while (/\s/.test(tag[index] || "")) index++;
+
+				const quote = tag[index];
+				if (quote === '"' || quote === "'") {
+					const valueStart = ++index;
+					while (index < tag.length && tag[index] !== quote) index++;
+					attributeValue = tag.slice(valueStart, index);
+					if (tag[index] === quote) index++;
+				} else {
+					const valueStart = index;
+					while (index < tag.length && !/[\s>]/.test(tag[index])) index++;
+					attributeValue = tag.slice(valueStart, index);
+				}
+			}
+
+			attributes[name] ??= attributeValue; // HTML keeps the first duplicate
+		}
+
+		if (attributes[key]?.toLowerCase() === value && attributes.content) {
+			return attributes.content;
+		}
+	}
+	return false;
+}
+
 async function extractOgImage(url) {
 	try {
 		const response = await fetch(url, {
@@ -18,23 +70,11 @@ async function extractOgImage(url) {
 
 		const html = await response.text();
 
-		// Extract og:image using regex (simple approach for edge functions)
-		const ogImageMatch = html.match(
-			/<meta\s+property=["\']og:image["\']\s+content=["\']([^"\']+)["\'][^>]*>/i,
+		return (
+			findMetaContent(html, "property", "og:image") ||
+			// Fallback to other image meta tags
+			findMetaContent(html, "name", "twitter:image")
 		);
-		if (ogImageMatch && ogImageMatch[1]) {
-			return ogImageMatch[1];
-		}
-
-		// Fallback to other image meta tags
-		const twitterImageMatch = html.match(
-			/<meta\s+name=["\']twitter:image["\']\s+content=["\']([^"\']+)["\'][^>]*>/i,
-		);
-		if (twitterImageMatch && twitterImageMatch[1]) {
-			return twitterImageMatch[1];
-		}
-
-		return false;
 	} catch (error) {
 		console.error("Error extracting OG image:", error);
 		return false;

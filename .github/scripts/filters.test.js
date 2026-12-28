@@ -7,6 +7,9 @@ test("toSentenceList joins one, two, and several names", () => {
 	assert.equal(filters.toSentenceList(names("A")), "A");
 	assert.equal(filters.toSentenceList(names("A", "B")), "A and B");
 	assert.equal(filters.toSentenceList(names("A", "B", "C")), "A, B, and C");
+	const three = names("A", "B", "C");
+	filters.toSentenceList(three);
+	assert.deepEqual(three, names("A", "B", "C"));
 });
 
 test("toSentenceList links entries that have a URL", () => {
