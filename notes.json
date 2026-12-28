@@ -20,12 +20,6 @@
       "follow_up": null
     },
     {
-      "area": "qa",
-      "checked_at": "2026-12-28",
-      "result": "npm test: 212 pass, 1 skipped on trim-cache branch",
-      "follow_up": null
-    },
-    {
       "area": "dependencies",
       "checked_at": "2026-12-27",
       "result": "#308 merged",
@@ -44,15 +38,21 @@
       "follow_up": null
     },
     {
-      "area": "tests",
-      "checked_at": "2026-12-27",
-      "result": "Pushed widget update fix and test to #309; npm test 189 pass, 1 skipped",
-      "follow_up": "latest-links polls hourly; connection may close first (unverified on Netlify)"
-    },
-    {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-28",
-      "result": "#309,#313,#314 merged. Open: trim-cache PR",
+      "result": "#317 open, checks pass; opened generator fix PR (branch repo-assist/fix-content-generators)",
+      "follow_up": null
+    },
+    {
+      "area": "qa",
+      "checked_at": "2026-12-28",
+      "result": "Fixed broken new:press and new:talk generators in a draft PR",
+      "follow_up": "getFilename drops ß, Æ, Ł, ź and can leave a trailing hyphen"
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-28",
+      "result": "Added generator tests; npm test 214 pass, 1 skipped",
       "follow_up": null
     }
   ],
