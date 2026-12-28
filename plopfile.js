@@ -117,6 +117,9 @@ export const helpers = {
     selected_events.sort();
     var id = selected_events[0];
     var event = events.find((evt) => evt.id == id);
+    if (!event) {
+      return helpers.getTimestamp();
+    }
     return event.date.replace(/(\d) ([+-]\d)/, "$1$2").replace(" ", "T");
   },
   getDrafts: () => {
@@ -703,8 +706,8 @@ export default function (plop) {
     actions: [
       {
         type: "add",
-        path: "src/appearances/podcast/{{getFilename title false}}.md",
-        templateFile: "_templates/podcast.md.hbs",
+        path: "src/appearances/press/{{getFilename title false}}.md",
+        templateFile: "_templates/press.md.hbs",
       },
       {
         type: "openFile",
@@ -874,7 +877,7 @@ export default function (plop) {
     actions: [
       {
         type: "add",
-        path: "src/talks/{{getFilename title}}.md",
+        path: "src/talks/{{getFilename title false}}.md",
         templateFile: "_templates/talk.md.hbs",
       },
       {
