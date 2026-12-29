@@ -48,3 +48,50 @@ test("required supports all-of and any-of field lists", () => {
 		items,
 	);
 });
+
+test("gather matches both scalar and list properties", () => {
+	const items = [{ tag: "a" }, { tag: ["b", "a"] }, { tag: "ab" }, {}];
+	assert.deepEqual(filters.gather(items, "tag", "a"), items.slice(0, 2));
+});
+
+test("filterTo checks item and data properties against one or many values", () => {
+	const items = [
+		{ kind: "talk", data: {} },
+		{ data: { kind: "book" } },
+		{ data: {} },
+	];
+	assert.deepEqual(filters.filterTo(items, "kind", "book"), [items[1]]);
+	assert.deepEqual(
+		filters.filterTo(items, "kind", ["talk", "book"]),
+		items.slice(0, 2),
+	);
+});
+
+test("webmentionsByType accepts one type or a list", () => {
+	const mentions = ["like-of", "repost-of", "in-reply-to"].map((type) => ({
+		"wm-property": type,
+	}));
+	assert.deepEqual(filters.webmentionsByType(mentions, "like-of"), [
+		mentions[0],
+	]);
+	assert.deepEqual(
+		filters.webmentionsByType(mentions, ["like-of", "in-reply-to"]),
+		[mentions[0], mentions[2]],
+	);
+});
+
+test("related returns other items that share the tag", () => {
+	const item = (fileSlug, tags) => ({
+		fileSlug,
+		data: tags ? { tags } : {},
+	});
+	const items = [
+		item("current", ["css"]),
+		item("other", ["css"]),
+		item("unrelated", ["html"]),
+		item("untagged"),
+	];
+	assert.deepEqual(filters.related(items, "/notebook/current/", "css"), [
+		items[1],
+	]);
+});
