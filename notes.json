@@ -15,14 +15,14 @@
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-27",
-      "result": "No worthwhile safe change (build profiled 2026-12-23); svgContents #304 merged",
+      "checked_at": "2026-12-29",
+      "result": "No new opportunity; not reprofiled",
       "follow_up": null
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-27",
-      "result": "#308 merged",
+      "checked_at": "2026-12-29",
+      "result": "Opened draft PR bundling majors #319-#323 (branch repo-assist/eng-major-bumps-2026-12-29); audit still 37",
       "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
     },
     {
@@ -39,8 +39,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-28",
-      "result": "#317 open, checks pass; opened generator fix PR (branch repo-assist/fix-content-generators)",
+      "checked_at": "2026-12-29",
+      "result": "#317 and #318 open; opened deps and validator-test PRs",
       "follow_up": null
     },
     {
@@ -51,8 +51,8 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-28",
-      "result": "Added generator tests; npm test 214 pass, 1 skipped",
+      "checked_at": "2026-12-29",
+      "result": "Opened draft PR testing validate-markdown.js; npm test 214 pass",
       "follow_up": null
     }
   ],
