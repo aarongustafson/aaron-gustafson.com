@@ -36,6 +36,8 @@ BUFFER_BLUESKY_PROFILE_ID=your_bluesky_profile_id
 
 #### Screenshot Service
 
+Only used by local script runs: the GitHub Actions workflow does not pass this variable to the scripts. The Pinterest applet takes its key directly in the IFTTT image URL (see below).
+
 ```
 SCREENSHOT_API_KEY=your_screenshotmachine_api_key
 ```
@@ -102,10 +104,12 @@ The workflow syndicates content to the following platforms:
    - **`linkedin_post`** → LinkedIn post (blog articles)
    - **`linkedin_link`** → LinkedIn link post (shared links)
    - **`pinterest_pin`** → Pinterest pin (link shares)
-   - `twitter_post` → Twitter/X post (optional fallback for posts)
-   - `twitter_link` → Twitter/X link post (optional fallback for links)
+   - `mastodon_post` / `mastodon_link` → Mastodon post (optional fallback; receives `status` and `guid`)
+   - `twitter_post` / `twitter_link` → Twitter/X post (optional fallback; receives `text`)
+   - `bluesky_post` / `bluesky_link` → Bluesky post (optional fallback; receives `text`)
+   - `syndication_error` → Notification when a syndication run fails (optional)
 
-**Note**: Bluesky and Mastodon do not have IFTTT integrations, so they rely entirely on their respective APIs.
+**Note**: The Twitter/X and Bluesky fallbacks only fire if an error occurs before Buffer is called, to avoid duplicate posts. The Bluesky fallback is also disabled when `BLUESKY_POSTING_MODE` is `direct`.
 
 **LinkedIn IFTTT Webhook Payload Examples:**
 
@@ -185,7 +189,7 @@ The workflow will:
 
 - ✅ Log detailed progress and results
 - ❌ Report errors to GitHub Actions logs
-- 🔄 Use IFTTT as fallback for failed API calls
+- 🔄 Use IFTTT as fallback for some failed API calls (see [IFTTT Setup](#4-ifttt-setup-required-for-linkedin--pinterest))
 - 💾 Cache processed items to prevent duplicates
 - ⏰ Run a scheduled check on weekdays at 18:30 UTC
 - 📅 Syndicate items not yet fully processed in cache (prevents duplicate re-posting while still catching missed items)
@@ -217,7 +221,7 @@ The workflow will:
 
 - **LinkedIn**: Requires IFTTT (API limitations for most developers)
 - **Pinterest**: Requires IFTTT (simpler integration with screenshot generation)
-- **Mastodon**: Direct API only (no IFTTT integration available)
-- **Bluesky**: Via Buffer API only (no IFTTT integration available)
-- **Twitter/X**: Via Buffer API with IFTTT fallback option
+- **Mastodon**: Direct API with IFTTT fallback option
+- **Bluesky**: Via Buffer API by default, with a limited IFTTT fallback option
+- **Twitter/X**: Via Buffer API with a limited IFTTT fallback option
 - **Buffer**: Profile IDs change if you reconnect accounts
