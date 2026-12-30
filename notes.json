@@ -15,8 +15,8 @@
     },
     {
       "area": "qa",
-      "checked_at": "2026-12-28",
-      "result": "Fixed broken new:press and new:talk generators in a draft PR",
+      "checked_at": "2026-12-30",
+      "result": "Draft PR fixes citation generator dropping rtl dir. Syndication --test flag docs verified correct.",
       "follow_up": "getFilename drops ß, Æ, Ł, ź and can leave a trailing hyphen"
     },
     {
@@ -28,7 +28,7 @@
     {
       "area": "code",
       "checked_at": "2026-12-30",
-      "result": "Draft PR removes unused screenshot URL (branch repo-assist/improve-unused-screenshot-url). OG guard probe: an uncached link passes it; no fix needed.",
+      "result": "Screenshot URL PR is #330. OG guard probe: an uncached link passes it; no fix needed.",
       "follow_up": null
     },
     {
@@ -40,7 +40,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-30",
-      "result": "Open: #317, #318, #326-#329, plus unused screenshot URL PR",
+      "result": "Open: #317, #318, #326-#330, plus citation dir PR (branch repo-assist/basics-citation-dir)",
       "follow_up": null
     },
     {
