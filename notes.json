@@ -8,27 +8,9 @@
   "fixes": [],
   "checks": [
     {
-      "area": "dependencies",
-      "checked_at": "2026-12-29",
-      "result": "Opened draft PR bundling majors #319-#323 (branch repo-assist/eng-major-bumps-2026-12-29); audit still 37",
-      "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
-    },
-    {
-      "area": "code",
-      "checked_at": "2026-12-28",
-      "result": "PR for trimCache race and waitUntil created (branch repo-assist/fix-trim-cache)",
-      "follow_up": "OG image guard may not skip 404 links"
-    },
-    {
       "area": "ci",
       "checked_at": "2026-12-24",
       "result": "markdown:check CI change became issue #310: App lacks workflows permission; do not PR workflow files",
-      "follow_up": null
-    },
-    {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-29",
-      "result": "#317 and #318 open; opened deps and validator-test PRs",
       "follow_up": null
     },
     {
@@ -38,21 +20,39 @@
       "follow_up": "getFilename drops ß, Æ, Ł, ź and can leave a trailing hyphen"
     },
     {
-      "area": "docs",
-      "checked_at": "2026-12-29",
-      "result": "Drafted PR (branch repo-assist/basics-syndication-ifttt-docs) correcting IFTTT fallback claims in SYNDICATION_SETUP.md.",
-      "follow_up": "syndicate-links.js screenshotUrl is built but unused (low priority)."
-    },
-    {
       "area": "performance",
       "checked_at": "2026-12-29",
       "result": "Benchmarked build (~13s). imagesResponsiver transform is 26%, but 78% of pages have images; no worthwhile change.",
       "follow_up": null
     },
     {
+      "area": "code",
+      "checked_at": "2026-12-30",
+      "result": "Draft PR removes unused screenshot URL (branch repo-assist/improve-unused-screenshot-url). OG guard probe: an uncached link passes it; no fix needed.",
+      "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-30",
+      "result": "Commented on #324: fails CI (runtime test pins setup SHA; lock file is generated). Majors in #326.",
+      "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-30",
+      "result": "Open: #317, #318, #326-#329, plus unused screenshot URL PR",
+      "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-30",
+      "result": "IFTTT fallback docs fix is open as #329",
+      "follow_up": null
+    },
+    {
       "area": "tests",
-      "checked_at": "2026-12-29",
-      "result": "Drafted PR (branch repo-assist/test-selection-filters) for gather, filterTo, webmentionsByType, related; 215 pass, 1 skip.",
+      "checked_at": "2026-12-30",
+      "result": "Selection filter tests open as #328",
       "follow_up": null
     }
   ],
