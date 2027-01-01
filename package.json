@@ -113,7 +113,7 @@
 		"netlify-plugin-github-dispatch": "github:aarongustafson/netlify-plugin-github-dispatch",
 		"netlify-plugin-webmentions": "1.1.1",
 		"node-fetch": "^3.3.2",
-		"sass": "^1.88.0",
+		"sass": "^2.3.0",
 		"sharp": "^0.35.5",
 		"svgo": "^4.1.0",
 		"through2": "^4.0.2",
