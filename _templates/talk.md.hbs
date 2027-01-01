@@ -1,6 +1,5 @@
 ---
 title: "{{ title }}"
-date: {{ getTimestamp }}
 {{#if has_copresenter}}
 with:
   - name: "{{ copresenter.name }}"
@@ -22,8 +21,11 @@ slides:
 {{#if has_video}}
 video:
   event: {{ video.event }}
-  link: {{ video.url }}
+  link: {{{ video.link }}}
   embed: {{ video.embed }}
+{{#if video.file}}
+  file: {{{ video.file }}}
+{{/if}}
 {{/if}}
 {{#if has_audio}}
 audio:
