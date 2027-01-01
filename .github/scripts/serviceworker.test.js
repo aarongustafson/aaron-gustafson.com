@@ -43,6 +43,9 @@ function worker(version = "test", sharedCaches) {
 				async keys() {
 					return [...store.keys()].map((url) => ({ url }));
 				},
+				async delete(request) {
+					return store.delete(key(request));
+				},
 				async addAll(assets) {
 					const responses = await Promise.all(
 						assets.map(async (request) => {
@@ -82,6 +85,9 @@ function worker(version = "test", sharedCaches) {
 		console,
 		caches,
 		clients: { async claim() {} },
+		addEventListener(name, callback) {
+			listeners[name] = callback;
+		},
 		self: {
 			addEventListener(name, callback) {
 				listeners[name] = callback;
@@ -111,14 +117,16 @@ function worker(version = "test", sharedCaches) {
 			source("install"),
 			source("activate"),
 			source("fetch"),
+			source("cleanup"),
 		].join("\n"),
 		context,
 	);
-	async function dispatch(name, request) {
+	async function dispatch(name, request, data) {
 		const pending = [];
 		let response;
 		listeners[name]({
 			request,
+			data,
 			waitUntil(promise) {
 				assert.equal(
 					typeof promise?.then,
@@ -280,6 +288,19 @@ test("uncached pages fall back to the installed offline page", async () => {
 			await sw.dispatch("fetch", sw.request("/missing/", "text/html"))
 		).text(),
 		"fresh",
+	);
+});
+
+test("clean up trims the oldest entries before the message event settles", async () => {
+	const sw = worker();
+	const cache = await sw.caches.open("vtest:pages");
+	for (let i = 0; i < 8; i++) {
+		await cache.put(`/page-${i}/`, new Response("page"));
+	}
+	await sw.dispatch("message", undefined, "clean up");
+	assert.deepEqual(
+		(await cache.keys()).map(({ url }) => new URL(url).pathname),
+		[3, 4, 5, 6, 7].map((i) => `/page-${i}/`),
 	);
 });
 

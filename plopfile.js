@@ -409,7 +409,7 @@ export default function (plop) {
           }
 
           if (data.dir) {
-            data.dir = data.dir;
+            citation.dir = data.dir;
           }
 
           citationsCopy[data.type].push(citation);

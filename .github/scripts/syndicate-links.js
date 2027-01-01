@@ -147,9 +147,6 @@ class LinkSyndicator extends SocialMediaAPI {
 			relatedUrl,
 		);
 
-		// Generate screenshot URL
-		const screenshotUrl = ContentProcessor.createScreenshotUrl(relatedUrl);
-
 		// LinkedIn via IFTTT
 		const linkedInPlatform = "linkedin";
 		if (
