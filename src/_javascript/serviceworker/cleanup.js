@@ -2,20 +2,19 @@ addEventListener("message", (messageEvent) => {
 	if (messageEvent.data === "skip waiting") {
 		messageEvent.waitUntil(self.skipWaiting());
 	} else if (messageEvent.data === "clean up") {
-		for (let key in sw_caches) {
-			if (sw_caches[key].limit !== undefined) {
-				trimCache(sw_caches[key].name, sw_caches[key].limit);
-			}
-		}
+		messageEvent.waitUntil(
+			Promise.all(
+				Object.values(sw_caches)
+					.filter(({ limit }) => limit !== undefined)
+					.map(({ name, limit }) => trimCache(name, limit)),
+			),
+		);
 	}
 });
 
-function trimCache(cache_name, limit) {
-	caches.open(cache_name).then((cache) => {
-		cache.keys().then((items) => {
-			if (items.length > limit) {
-				cache.delete(items[0]).then(trimCache(cache_name, limit)); // end delete
-			} // end if
-		}); // end keys
-	}); // end open
+// Deletes the oldest entries beyond the limit
+async function trimCache(cache_name, limit) {
+	const cache = await caches.open(cache_name);
+	const items = await cache.keys();
+	await Promise.all(items.slice(0, -limit).map((item) => cache.delete(item)));
 }
