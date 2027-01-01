@@ -44,7 +44,6 @@ node .github/scripts/syndicate-links.js
 - ✅ Fetches RSS feeds from your live site
 - ✅ Processes content (HTML stripping, formatting)
 - ✅ Checks cache for new items since last run
-- ✅ Generates screenshot URLs
 - ✅ Validates all content processing logic
 - ✅ Shows exactly what **would** be posted
 
@@ -134,8 +133,7 @@ rm -f .github/cache/syndication-status.json
 1. Always start in test mode
 2. Test with various post types (regular posts vs links)
 3. Test content with different formatting (blockquotes, HTML, etc.)
-4. Verify screenshot URL generation
-5. Test error handling by removing API credentials
+4. Test error handling by removing API credentials
 
 ### Content Processing Testing
 
