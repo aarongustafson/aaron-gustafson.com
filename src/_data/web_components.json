@@ -1,5 +1,14 @@
 [
 	{
+		"name": "audio-progress",
+		"related_posts": ["adding-a-waveform-to-an-audio-player"],
+		"github": "aarongustafson/audio-progress",
+		"description": "Adds a read-only waveform and playback progress indicator to an audio player.",
+		"demo_url": "https://aarongustafson.github.io/audio-progress/demo/",
+		"npm_package": "@aarongustafson/audio-progress",
+		"category": "media"
+	},
+	{
 		"name": "content-warning",
 		"related_posts": ["considering-content-warnings-in-html"],
 		"github": "aarongustafson/content-warning",
