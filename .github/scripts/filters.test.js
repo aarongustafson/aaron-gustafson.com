@@ -95,3 +95,16 @@ test("related returns other items that share the tag", () => {
 		items[1],
 	]);
 });
+
+test("date filters accept Date objects, ISO strings, and SQL strings", () => {
+	for (const input of [
+		new Date(2026, 2, 5, 12),
+		"2026-03-05T12:00:00",
+		"2026-03-05 12:00:00",
+	]) {
+		assert.equal(filters.readable_date(input), "05 Mar 2026");
+		assert.equal(filters.ymd_date(input), "2026-03-05");
+		assert.equal(filters.year(input), "2026");
+		assert.match(filters.machine_date(input), /^2026-03-05T12:00:00/);
+	}
+});
