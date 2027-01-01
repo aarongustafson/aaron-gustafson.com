@@ -15,9 +15,9 @@
     },
     {
       "area": "qa",
-      "checked_at": "2026-12-30",
-      "result": "Draft PR fixes citation generator dropping rtl dir. Syndication --test flag docs verified correct.",
-      "follow_up": "getFilename drops ß, Æ, Ł, ź and can leave a trailing hyphen"
+      "checked_at": "2027-01-01",
+      "result": "Draft PR fixes getFilename slugs (branch repo-assist/fix-slug-transliteration)",
+      "follow_up": null
     },
     {
       "area": "performance",
@@ -27,33 +27,33 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-30",
-      "result": "Screenshot URL PR is #330. OG guard probe: an uncached link passes it; no fix needed.",
-      "follow_up": null
+      "checked_at": "2027-01-01",
+      "result": "Latest-links stream first polls after 1h; immediate poll would re-emit on every reconnect, so unchanged",
+      "follow_up": "Verify edge stream lasts long enough for a poll to fire"
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-30",
-      "result": "Commented on #324: fails CI (runtime test pins setup SHA; lock file is generated). Majors in #326.",
+      "checked_at": "2027-01-01",
+      "result": "#324 held (fails CI). Majors in #326 merge cleanly with Dependabot #332 (flagged: minifier major, skip marker)",
       "follow_up": "Roots: domutils, parse5, uuid, zod. Recheck upstream by 2027-01-17"
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-30",
-      "result": "Open: #317, #318, #326-#330, plus citation dir PR (branch repo-assist/basics-citation-dir)",
+      "checked_at": "2027-01-01",
+      "result": "Open: #326, plus slug and date-filter drafts. #317, #318, #327-#331 merged",
       "follow_up": null
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-30",
-      "result": "IFTTT fallback docs fix is open as #329",
+      "checked_at": "2027-01-01",
+      "result": "IFTTT fallback docs fix (#329) merged",
       "follow_up": null
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-30",
-      "result": "Selection filter tests open as #328",
-      "follow_up": null
+      "checked_at": "2027-01-01",
+      "result": "Draft PR adds date filter tests (branch repo-assist/test-date-filters)",
+      "follow_up": "Low coverage: syndicate-links, syndicate-posts, links.11tydata"
     }
   ],
   "completed_actions": [],
