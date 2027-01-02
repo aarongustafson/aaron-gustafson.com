@@ -73,14 +73,22 @@ export const helpers = {
     // Make the string lowercase
     text = text.toLowerCase();
 
-    // Remove accents, swap ñ for n, etc
-    const from =
-      "ÁÄÂÀÃÅČÇĆĎÉĚËÈÊẼĔȆÍÌÎÏŇÑÓÖÒÔÕØŘŔŠŤÚŮÜÙÛÝŸŽáäâàãåčçćďéěëèêẽĕȇíìîïňñóöòôõøðřŕšťúůüùûýÿžþÞĐđßÆa·/_,:;";
-    const to =
-      "AAAAAACCCDEEEEEEEEIIIINNOOOOOORRSTUUUUUYYZaaaaaacccdeeeeeeeeiiiinnooooooorrstuuuuuyyzbBDdBAa------";
-    for (let i = 0, l = from.length; i < l; i++) {
-      text = text.replace(new RegExp(from.charAt(i), "g"), to.charAt(i));
-    }
+    // Strip accents, then transliterate letters that have no decomposition
+    const letters = {
+      ß: "ss",
+      æ: "ae",
+      œ: "oe",
+      ø: "o",
+      ð: "d",
+      đ: "d",
+      ł: "l",
+      þ: "th",
+    };
+    text = text
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .replace(/[ßæœøðđłþ]/g, (letter) => letters[letter])
+      .replace(/[·/_,:;]/g, "-");
 
     // Remove invalid chars
     text = text
@@ -88,7 +96,8 @@ export const helpers = {
       // Collapse whitespace and replace by -
       .replace(/\s+/g, "-")
       // Collapse dashes
-      .replace(/-+/g, "-");
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
 
     return include_date ? `${date}-${text}` : text;
   },
@@ -117,6 +126,9 @@ export const helpers = {
     selected_events.sort();
     var id = selected_events[0];
     var event = events.find((evt) => evt.id == id);
+    if (!event) {
+      return helpers.getTimestamp();
+    }
     return event.date.replace(/(\d) ([+-]\d)/, "$1$2").replace(" ", "T");
   },
   getDrafts: () => {
@@ -703,8 +715,8 @@ export default function (plop) {
     actions: [
       {
         type: "add",
-        path: "src/appearances/podcast/{{getFilename title false}}.md",
-        templateFile: "_templates/podcast.md.hbs",
+        path: "src/appearances/press/{{getFilename title false}}.md",
+        templateFile: "_templates/press.md.hbs",
       },
       {
         type: "openFile",
@@ -874,7 +886,7 @@ export default function (plop) {
     actions: [
       {
         type: "add",
-        path: "src/talks/{{getFilename title}}.md",
+        path: "src/talks/{{getFilename title false}}.md",
         templateFile: "_templates/talk.md.hbs",
       },
       {

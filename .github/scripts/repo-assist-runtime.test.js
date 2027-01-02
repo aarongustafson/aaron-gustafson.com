@@ -19,8 +19,9 @@ test("Repo Assist threat detection uses a setup action that installs its scripts
 	const lock = readFileSync(new URL("../workflows/repo-assist.lock.yml", import.meta.url), "utf8");
 
 	assert.doesNotMatch(lock, /github\/gh-aw-actions\/setup@6d77ef24e7a61c131f257a3ce1b03d7cca24e34b/);
+	assert.doesNotMatch(lock, /github\/gh-aw-actions\/setup@458b269006dcf88e3b5496b6fbecabe4b9a0f954/g);
 	assert.equal(
-		(lock.match(/github\/gh-aw-actions\/setup@458b269006dcf88e3b5496b6fbecabe4b9a0f954/g) || []).length,
+		(lock.match(/github\/gh-aw-actions\/setup@29b01478ccbdb65ea27177feaa565e847ff2c698/g) || []).length,
 		8,
 	);
 	assert.match(lock, /setup_threat_detection\.cjs/);
