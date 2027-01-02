@@ -73,14 +73,22 @@ export const helpers = {
     // Make the string lowercase
     text = text.toLowerCase();
 
-    // Remove accents, swap ñ for n, etc
-    const from =
-      "ÁÄÂÀÃÅČÇĆĎÉĚËÈÊẼĔȆÍÌÎÏŇÑÓÖÒÔÕØŘŔŠŤÚŮÜÙÛÝŸŽáäâàãåčçćďéěëèêẽĕȇíìîïňñóöòôõøðřŕšťúůüùûýÿžþÞĐđßÆa·/_,:;";
-    const to =
-      "AAAAAACCCDEEEEEEEEIIIINNOOOOOORRSTUUUUUYYZaaaaaacccdeeeeeeeeiiiinnooooooorrstuuuuuyyzbBDdBAa------";
-    for (let i = 0, l = from.length; i < l; i++) {
-      text = text.replace(new RegExp(from.charAt(i), "g"), to.charAt(i));
-    }
+    // Strip accents, then transliterate letters that have no decomposition
+    const letters = {
+      ß: "ss",
+      æ: "ae",
+      œ: "oe",
+      ø: "o",
+      ð: "d",
+      đ: "d",
+      ł: "l",
+      þ: "th",
+    };
+    text = text
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .replace(/[ßæœøðđłþ]/g, (letter) => letters[letter])
+      .replace(/[·/_,:;]/g, "-");
 
     // Remove invalid chars
     text = text
@@ -88,7 +96,8 @@ export const helpers = {
       // Collapse whitespace and replace by -
       .replace(/\s+/g, "-")
       // Collapse dashes
-      .replace(/-+/g, "-");
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
 
     return include_date ? `${date}-${text}` : text;
   },

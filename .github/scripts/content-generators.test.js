@@ -45,3 +45,12 @@ test("talk generator produces valid front matter at the opened path", () => {
 test("getEventDate falls back to now when no event is selected", () => {
 	assert.equal(helpers.getEventDate([]), helpers.getTimestamp());
 });
+
+test("slugs transliterate non-ASCII letters and have no edge hyphens", () => {
+	assert.equal(
+		helpers.getFilename("Straße, Æsir & Łódź: Þórr's ø", false),
+		"strasse-aesir-lodz-thorrs-o",
+	);
+	assert.equal(helpers.getFilename("İstanbul · Año/Ça", false), "istanbul-ano-ca");
+	assert.equal(helpers.getFilename("- Draft: ", false), "draft");
+});
